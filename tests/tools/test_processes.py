@@ -75,6 +75,27 @@ class TestProcesses:
 class TestProcessesRemoteMocked:
     """Test process tools with mocked remote execution."""
 
+    async def test_list_processes_uses_bsd_ps_on_macos(self, mcp_client, mock_execute_with_fallback, mocker):
+        """On macOS, list_processes must use BSD-compatible ps flags (no GNU --sort)."""
+        from linux_mcp_server.utils.platform import Platform
+
+        async def _detect_macos(host=None):
+            return Platform.MACOS
+
+        mocker.patch("linux_mcp_server.tools.processes.detect_platform", side_effect=_detect_macos)
+
+        ps_output = (
+            "USER               PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND\n"
+            "root                 1   0.0  0.1 169436 11892   ??  Ss   24Apr26 0:01.00 /sbin/launchd"
+        )
+        mock_execute_with_fallback.return_value = (0, ps_output, "")
+
+        result = await mcp_client.call_tool("list_processes", arguments={"host": "remote.host"})
+
+        called_args = mock_execute_with_fallback.call_args.args[0]
+        assert called_args == ("ps", "aux", "-r"), f"Expected BSD ps args on macOS, got {called_args}"
+        assert "running processes" in result.content[0].text.casefold()
+
     async def test_list_processes_parses_ps_output(self, mcp_client, mock_execute_with_fallback):
         """Test that list_processes correctly parses ps aux output."""
         ps_output = """USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND

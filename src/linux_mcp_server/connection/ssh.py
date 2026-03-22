@@ -25,6 +25,7 @@ from linux_mcp_server.audit import log_ssh_connect
 from linux_mcp_server.audit import Status
 from linux_mcp_server.config import CONFIG
 from linux_mcp_server.execution_context import get_execution_context
+from linux_mcp_server.utils.platform import Platform
 from linux_mcp_server.utils.types import Host
 
 
@@ -78,16 +79,18 @@ def discover_ssh_key() -> str | None:
 
 class SSHConnectionManager:
     """
-    Manages SSH connections with connection pooling.
+    Manages SSH connections with connection pooling and platform detection.
 
     This class implements a singleton pattern to maintain a pool of SSH connections
     across the lifetime of the application, improving performance by reusing
-    connections to the same hosts.
+    connections to the same hosts. It also caches platform detection results
+    for remote hosts.
     """
 
     _instance: Optional["SSHConnectionManager"] = None
     _connections: dict[str, asyncssh.SSHClientConnection]
     _ssh_key: str | None
+    _platform_cache: dict[str, "Platform"]
 
     def __new__(cls):
         """Implement singleton pattern."""
@@ -95,7 +98,65 @@ class SSHConnectionManager:
             cls._instance = super().__new__(cls)
             cls._instance._connections = {}
             cls._instance._ssh_key = discover_ssh_key()
+            cls._instance._platform_cache = {}
         return cls._instance
+
+    async def detect_remote_platform(self, host: str) -> "Platform":
+        """
+        Detect and cache the platform of a remote host.
+
+        Runs 'uname -s' on the remote host to determine its operating system.
+        Results are cached per-host to avoid repeated detection calls.
+
+        Args:
+            host: Remote host address.
+
+        Returns:
+            Platform enum for the remote host.
+        """
+        # Import here to avoid circular imports
+        from linux_mcp_server.utils.platform import parse_uname_output
+        from linux_mcp_server.utils.platform import Platform
+
+        if host in self._platform_cache:
+            logger.debug(f"Using cached platform for {host}: {self._platform_cache[host]}")
+            return self._platform_cache[host]
+
+        logger.debug(f"Detecting platform for remote host: {host}")
+        try:
+            returncode, stdout, _ = await self.execute_remote(
+                ("uname", "-s"),
+                host,
+                timeout=10,  # Short timeout for platform detection
+            )
+
+            if returncode == 0 and stdout:
+                stdout_str = stdout if isinstance(stdout, str) else stdout.decode("utf-8")
+                platform = parse_uname_output(stdout_str)
+            else:
+                platform = Platform.UNKNOWN
+
+        except Exception as e:
+            logger.warning(f"Failed to detect platform for {host}: {e}")
+            platform = Platform.UNKNOWN
+
+        self._platform_cache[host] = platform
+        logger.debug(f"Detected platform for {host}: {platform}")
+        return platform
+
+    def clear_platform_cache(self, host: str | None = None) -> None:
+        """
+        Clear platform cache for a specific host or all hosts.
+
+        Args:
+            host: Specific host to clear, or None to clear all.
+        """
+        if host is None:
+            self._platform_cache.clear()
+            logger.debug("Cleared all platform cache entries")
+        elif host in self._platform_cache:
+            del self._platform_cache[host]
+            logger.debug(f"Cleared platform cache for {host}")
 
     async def get_connection(self, host: str) -> asyncssh.SSHClientConnection:
         """
@@ -306,6 +367,15 @@ class SSHConnectionManager:
 
 # Global connection manager instance
 _connection_manager = SSHConnectionManager()
+
+
+def get_connection_manager() -> SSHConnectionManager:
+    """Get the global SSH connection manager instance.
+
+    Returns:
+        The singleton SSHConnectionManager instance.
+    """
+    return _connection_manager
 
 
 def get_bin_path(command: str) -> str:

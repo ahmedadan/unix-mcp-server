@@ -1,5 +1,6 @@
 """Storage and hardware tools."""
 
+import asyncio
 import os
 import typing as t
 
@@ -17,12 +18,16 @@ from linux_mcp_server.config import CONFIG
 from linux_mcp_server.models import BlockDevices
 from linux_mcp_server.models import NodeEntry
 from linux_mcp_server.models import StorageNodes
+from linux_mcp_server.parsers import enrich_block_device_with_info
 from linux_mcp_server.parsers import parse_directory_listing
+from linux_mcp_server.parsers import parse_diskutil_plist
 from linux_mcp_server.parsers import parse_file_listing
 from linux_mcp_server.server import mcp
 from linux_mcp_server.utils import format_bytes
 from linux_mcp_server.utils import StrEnum
 from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from linux_mcp_server.utils.platform import detect_platform
+from linux_mcp_server.utils.platform import Platform
 from linux_mcp_server.utils.types import Host
 from linux_mcp_server.utils.validation import is_successful_output
 from linux_mcp_server.utils.validation import validate_path
@@ -58,7 +63,8 @@ async def _list_resources(
     sort: SortBy,
     top_n: int | None,
     host: Host | None,
-    parser: t.Callable[[str, OrderBy], list[NodeEntry]],
+    parser: t.Callable[..., list[NodeEntry]],
+    is_macos: bool = False,
 ):
     returncode, stdout, stderr = await command.run(host=host, path=path)
 
@@ -67,7 +73,7 @@ async def _list_resources(
     if returncode != 0 and not stdout:
         raise ToolError(f"Error running command: command failed with return code {returncode}: {stderr}")
 
-    entries = parser(stdout, order_by)
+    entries = parser(stdout, order_by, macos=is_macos)
 
     reverse = sort == SortBy.DESCENDING
     entries = sorted(entries, key=attr_sorter(order_by), reverse=reverse)
@@ -92,12 +98,34 @@ async def list_block_devices(
     Retrieves all block devices (disks, partitions, LVM volumes) with their
     name, size, type, mount point, and filesystem information.
     """
-    cmd = get_command("list_block_devices")
+    platform = await detect_platform(host)
+    cmd = get_command("list_block_devices", platform=platform)
     returncode, stdout, stderr = await cmd.run(host=host)
 
     if not is_successful_output(returncode, stdout):
-        raise ToolError(f"Unable to list block devices. lsblk command may not be available. {returncode}: {stderr}")
+        raise ToolError(f"Unable to list block devices. {returncode}: {stderr}")
 
+    if platform == Platform.MACOS:
+        devices = parse_diskutil_plist(stdout)
+        # Fan out per-disk `diskutil info` to fill in Internal/MediaName, which
+        # `diskutil list -plist` does not include. Only physical whole-disks
+        # benefit; APFS containers inherit semantics from their physical store.
+        info_cmd = get_command("disk_info_macos")
+        physical_disks = [d for d in devices.block_devices if d.type == "disk"]
+
+        async def _enrich(device):
+            try:
+                rc, info_stdout, _ = await info_cmd.run(host=host, disk_id=device.name)
+            except Exception:
+                return
+            if rc == 0 and info_stdout:
+                try:
+                    enrich_block_device_with_info(device, info_stdout)
+                except Exception:
+                    pass
+
+        await asyncio.gather(*(_enrich(d) for d in physical_disks))
+        return devices
     return BlockDevices.model_validate_json(stdout)
 
 
@@ -135,14 +163,16 @@ async def list_directories(
     Retrieves subdirectories with their size (when ordered by size) or
     modification time, supporting flexible sorting and result limiting.
     """
+    platform = await detect_platform(host)
     return await _list_resources(
         path=path,
-        command=get_command(f"list_directories_{order_by}"),
+        command=get_command(f"list_directories_{order_by}", platform=platform),
         order_by=order_by,
         sort=sort,
         top_n=top_n,
         host=host,
         parser=parse_directory_listing,
+        is_macos=(platform == Platform.MACOS),
     )
 
 
@@ -180,14 +210,16 @@ async def list_files(
     Retrieves files with their size or modification time, supporting flexible
     sorting and result limiting. Useful for finding large or recently modified files.
     """
+    platform = await detect_platform(host)
     return await _list_resources(
         path=path,
-        command=get_command(f"list_files_{order_by}"),
+        command=get_command(f"list_files_{order_by}", platform=platform),
         order_by=order_by,
         sort=sort,
         top_n=top_n,
         host=host,
         parser=parse_file_listing,
+        is_macos=(platform == Platform.MACOS),
     )
 
 

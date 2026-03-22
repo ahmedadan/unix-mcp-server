@@ -7,6 +7,12 @@ import pytest
 from fastmcp.exceptions import ToolError
 
 
+@pytest.fixture(autouse=True)
+def _force_linux(mock_platform_linux):
+    """Pin platform detection to Linux so this module works on macOS hosts."""
+    return mock_platform_linux
+
+
 @pytest.fixture
 def mock_execute(mock_execute_with_fallback_for):
     """Mock execute_with_fallback for network module."""

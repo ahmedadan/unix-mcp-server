@@ -1,3 +1,4 @@
+import logging
 import os
 
 from contextlib import AsyncExitStack
@@ -20,6 +21,12 @@ from linux_mcp_server.audit import log_tool_call
 from linux_mcp_server.config import CONFIG
 from linux_mcp_server.config import Toolset
 from linux_mcp_server.server import mcp
+from linux_mcp_server.utils.platform import Platform
+
+
+def pytest_configure() -> None:
+    """Avoid late asyncio debug logs after pytest closes capture streams."""
+    logging.getLogger("asyncio").setLevel(logging.WARNING)
 
 
 @pytest.fixture(autouse=True)
@@ -177,3 +184,87 @@ def mock_getuser(mocker):
 def mock_execute_with_fallback(mock_execute_with_fallback_for):
     """Shared execute_with_fallback mock for linux_mcp_server.commands."""
     return mock_execute_with_fallback_for("linux_mcp_server.commands")
+
+
+@pytest.fixture
+def mock_platform_linux(mocker):
+    """Mock platform detection to always return Linux.
+
+    Use this fixture when testing Linux-specific behavior on any platform.
+    Patches detect_platform in all modules that import it.
+    """
+
+    async def _detect_linux(host=None):
+        return Platform.LINUX
+
+    # Patch in all modules that use detect_platform
+    mocker.patch(
+        "linux_mcp_server.tools.logs.detect_platform",
+        side_effect=_detect_linux,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.services.detect_platform",
+        side_effect=_detect_linux,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.processes.detect_platform",
+        side_effect=_detect_linux,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.storage.detect_platform",
+        side_effect=_detect_linux,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.network.detect_platform",
+        side_effect=_detect_linux,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.system_info.detect_platform",
+        side_effect=_detect_linux,
+    )
+    return mocker.patch(
+        "linux_mcp_server.utils.platform.detect_platform",
+        side_effect=_detect_linux,
+    )
+
+
+@pytest.fixture
+def mock_platform_macos(mocker):
+    """Mock platform detection to always return macOS.
+
+    Use this fixture when testing macOS-specific behavior on any platform.
+    Patches detect_platform in all modules that import it.
+    """
+
+    async def _detect_macos(host=None):
+        return Platform.MACOS
+
+    # Patch in all modules that use detect_platform
+    mocker.patch(
+        "linux_mcp_server.tools.logs.detect_platform",
+        side_effect=_detect_macos,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.services.detect_platform",
+        side_effect=_detect_macos,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.processes.detect_platform",
+        side_effect=_detect_macos,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.storage.detect_platform",
+        side_effect=_detect_macos,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.network.detect_platform",
+        side_effect=_detect_macos,
+    )
+    mocker.patch(
+        "linux_mcp_server.tools.system_info.detect_platform",
+        side_effect=_detect_macos,
+    )
+    return mocker.patch(
+        "linux_mcp_server.utils.platform.detect_platform",
+        side_effect=_detect_macos,
+    )

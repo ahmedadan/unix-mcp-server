@@ -19,6 +19,7 @@ from linux_mcp_server.auth_policy import PolicyAction
 from linux_mcp_server.auth_policy import PolicyRule
 from linux_mcp_server.auth_policy import SSHKeyConfig
 from linux_mcp_server.config import Toolset
+from linux_mcp_server.utils.platform import Platform
 
 
 FIXED_TOOLS = set(
@@ -179,6 +180,7 @@ class TestAuthorizationMiddleware:
         mock_command = mocker.Mock()
         mock_command.run = mocker.AsyncMock(return_value=(0, FREE_OUTPUT, ""))
         mocker.patch("linux_mcp_server.tools.system_info.get_command", return_value=mock_command)
+        mocker.patch("linux_mcp_server.tools.system_info.detect_platform", return_value=Platform.LINUX)
 
         def setup_fn(
             transport: Literal["stdio", "http"] = "stdio",
@@ -355,6 +357,7 @@ class TestExecutionContextMiddlewareIntegration:
     def capture_context(self, mocker):
         capture = CaptureContext()
         mocker.patch("linux_mcp_server.commands.execute_with_fallback", side_effect=capture._execute_with_fallback)
+        mocker.patch("linux_mcp_server.tools.system_info.detect_platform", return_value=Platform.LINUX)
         return capture
 
     async def test_stdio_without_policy_allows_all(self, mcp_client, mocker, capture_context):

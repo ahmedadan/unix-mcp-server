@@ -4,9 +4,13 @@ This module provides functions to format parsed data into
 human-readable strings for tool output.
 """
 
+from datetime import datetime
+
+from linux_mcp_server.models import LaunchdService
 from linux_mcp_server.models import ListeningPort
 from linux_mcp_server.models import NetworkConnection
 from linux_mcp_server.models import NetworkInterface
+from linux_mcp_server.models import NodeEntry
 from linux_mcp_server.models import ProcessInfo
 from linux_mcp_server.utils import format_bytes
 
@@ -270,5 +274,207 @@ def format_hardware_info(results: dict[str, str]) -> str:
 
     if len(lines) == 1:  # Only header
         lines.append("No hardware information tools available.")
+
+    return "\n".join(lines)
+
+
+def format_directory_listing(
+    entries: list[NodeEntry],
+    path: str,
+    sort_by: str,
+    reverse: bool = False,
+) -> str:
+    """Format directory listing into a readable string.
+
+    Args:
+        entries: List of NodeEntry objects.
+        path: Path that was listed.
+        sort_by: Sort field used.
+        reverse: Whether the sort was reversed.
+
+    Returns:
+        Formatted string representation.
+    """
+    lines = [f"=== Directories in {path} ===\n"]
+
+    # Sort entries
+    if sort_by == "size":
+        sorted_entries = sorted(entries, key=lambda e: e.size, reverse=reverse)
+    elif sort_by == "modified":
+        sorted_entries = sorted(entries, key=lambda e: e.modified, reverse=reverse)
+    else:
+        sorted_entries = sorted(entries, key=lambda e: e.name.lower(), reverse=reverse)
+
+    for entry in sorted_entries:
+        if sort_by == "size":
+            lines.append(f"{format_bytes(entry.size):>12}  {entry.name}")
+        elif sort_by == "modified":
+            dt = datetime.fromtimestamp(entry.modified)
+            lines.append(f"{dt.strftime('%Y-%m-%d %H:%M:%S')}  {entry.name}")
+        else:
+            lines.append(f"  {entry.name}")
+
+    lines.append(f"\nTotal directories: {len(entries)}")
+    return "\n".join(lines)
+
+
+def format_file_listing(
+    entries: list[NodeEntry],
+    path: str,
+    sort_by: str,
+    reverse: bool = False,
+) -> str:
+    """Format file listing into a readable string.
+
+    Args:
+        entries: List of NodeEntry objects.
+        path: Path that was listed.
+        sort_by: Sort field used.
+        reverse: Whether the sort was reversed.
+
+    Returns:
+        Formatted string representation.
+    """
+    lines = [f"=== Files in {path} ===\n"]
+
+    # Sort entries
+    if sort_by == "size":
+        sorted_entries = sorted(entries, key=lambda e: e.size, reverse=reverse)
+    elif sort_by == "modified":
+        sorted_entries = sorted(entries, key=lambda e: e.modified, reverse=reverse)
+    else:
+        sorted_entries = sorted(entries, key=lambda e: e.name.lower(), reverse=reverse)
+
+    for entry in sorted_entries:
+        if sort_by == "size":
+            lines.append(f"{format_bytes(entry.size):>12}  {entry.name}")
+        elif sort_by == "modified":
+            dt = datetime.fromtimestamp(entry.modified)
+            lines.append(f"{dt.strftime('%Y-%m-%d %H:%M:%S')}  {entry.name}")
+        else:
+            lines.append(f"  {entry.name}")
+
+    lines.append(f"\nTotal files: {len(entries)}")
+    return "\n".join(lines)
+
+
+# === macOS launchd formatters ===
+
+
+def format_launchd_services_list(
+    services: list[LaunchdService],
+    running_count: int | None = None,
+    total_count: int | None = None,
+) -> str:
+    """Format launchd service list output.
+
+    Args:
+        services: List of LaunchdService objects.
+        running_count: Number of running services.
+        total_count: Total number of services.
+
+    Returns:
+        Formatted string representation.
+    """
+    lines = ["=== macOS Services (launchd) ===\n"]
+    lines.append(f"{'Label':<50} {'PID':<8} {'Status':<10} {'Last Exit'}")
+    lines.append("-" * 80)
+
+    for svc in services:
+        pid_str = str(svc.pid) if svc.pid is not None else "-"
+        status_str = svc.status.value
+        exit_str = str(svc.last_exit_status) if svc.last_exit_status is not None else "-"
+
+        # Truncate long labels
+        label = svc.label
+        if len(label) > 48:
+            label = label[:45] + "..."
+
+        lines.append(f"{label:<50} {pid_str:<8} {status_str:<10} {exit_str}")
+
+    if running_count is not None and total_count is not None:
+        lines.append(f"\n\nSummary: {running_count} of {total_count} services running")
+
+    return "\n".join(lines)
+
+
+def format_launchd_service_status(service: LaunchdService) -> str:
+    """Format detailed launchd service status.
+
+    Args:
+        service: LaunchdService object with full details.
+
+    Returns:
+        Formatted string representation.
+    """
+    lines = [f"=== Status of {service.label} ===\n"]
+
+    lines.append(f"Label: {service.label}")
+    lines.append(f"Domain: {service.domain}")
+    lines.append(f"Status: {service.status.value}")
+
+    if service.pid is not None:
+        lines.append(f"PID: {service.pid}")
+
+    if service.last_exit_status is not None:
+        lines.append(f"Last Exit Status: {service.last_exit_status}")
+
+    if service.plist_path:
+        lines.append(f"Plist Path: {service.plist_path}")
+
+    if service.program:
+        lines.append(f"\nProgram: {service.program}")
+
+    if service.program_arguments:
+        lines.append(f"Arguments: {' '.join(service.program_arguments)}")
+
+    if service.run_at_load is not None:
+        lines.append(f"Run at Load: {'Yes' if service.run_at_load else 'No'}")
+
+    if service.keep_alive is not None:
+        lines.append(f"Keep Alive: {'Yes' if service.keep_alive else 'No'}")
+
+    return "\n".join(lines)
+
+
+def format_macos_logs(
+    stdout: str,
+    lines_count: int,
+    subsystem: str | None = None,
+    process: str | None = None,
+    level: str | None = None,
+    predicate: str | None = None,
+    time_range: str | None = None,
+) -> str:
+    """Format macOS log output.
+
+    Args:
+        stdout: Raw output from log show command.
+        lines_count: Requested number of entries.
+        subsystem: Optional subsystem filter.
+        process: Optional process filter.
+        level: Optional log level filter.
+        predicate: Optional predicate filter.
+        time_range: Time range used (e.g., "1h").
+
+    Returns:
+        Formatted string representation.
+    """
+    filters = []
+    if subsystem:
+        filters.append(f"subsystem={subsystem}")
+    if process:
+        filters.append(f"process={process}")
+    if level:
+        filters.append(f"level={level}")
+    if predicate:
+        filters.append(f"predicate={predicate}")
+    if time_range:
+        filters.append(f"last={time_range}")
+
+    filter_desc = ", ".join(filters) if filters else "no filters"
+
+    lines = [f"=== macOS Logs ({filter_desc}) ===\n"]
+    lines.append(stdout)
 
     return "\n".join(lines)

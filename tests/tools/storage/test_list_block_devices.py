@@ -7,6 +7,12 @@ import pytest
 from fastmcp.exceptions import ToolError
 
 
+@pytest.fixture(autouse=True)
+def _force_linux(mock_platform_linux):
+    """Pin platform detection to Linux so this module works on macOS hosts."""
+    return mock_platform_linux
+
+
 async def test_list_block_devices(mock_execute_with_fallback, mcp_client):
     lsblk_output = '{"blockdevices":[{"name":"sda","size":"1TB","type":"disk","mountpoint":null,"fstype":null,"model":null,"children":[{"name":"sda1","size":"512G","type":"part","mountpoint":"/","fstype":"ext4","model":null}]}]}'
     mock_execute_with_fallback.return_value = (0, lsblk_output, "")

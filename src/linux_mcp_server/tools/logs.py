@@ -1,5 +1,6 @@
 """Log and audit tools."""
 
+import re
 import typing as t
 
 from pathlib import Path
@@ -16,9 +17,65 @@ from linux_mcp_server.models import LogEntries
 from linux_mcp_server.server import mcp
 from linux_mcp_server.utils import StrEnum
 from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from linux_mcp_server.utils.platform import detect_platform
+from linux_mcp_server.utils.platform import Platform
 from linux_mcp_server.utils.types import Host
 from linux_mcp_server.utils.validation import is_empty_output
 from linux_mcp_server.utils.validation import validate_path
+
+
+_PRIORITY_TO_MACOS_LEVEL = {
+    "emerg": "default",
+    "alert": "default",
+    "crit": "default",
+    "err": "default",
+    "error": "default",
+    "warning": "default",
+    "warn": "default",
+    "notice": "info",
+    "info": "info",
+    "debug": "debug",
+    "0": "default",
+    "1": "default",
+    "2": "default",
+    "3": "default",
+    "4": "default",
+    "5": "info",
+    "6": "info",
+    "7": "debug",
+}
+
+
+_ABSOLUTE_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?$")
+
+
+def _macos_log_show_time_args(since: str) -> tuple[str, ...]:
+    """Translate a journalctl-style ``since`` value into ``log show`` time args.
+
+    Returns either ``("--last", DURATION)`` for relative inputs or
+    ``("--start", "YYYY-MM-DD HH:MM:SS")`` for absolute timestamps. Defaults to
+    the last hour when ``since`` is empty or unrecognised.
+    """
+    s = since.strip()
+    if not s:
+        return ("--last", "1h")
+    lower = s.lower()
+    if lower == "today":
+        return ("--last", "1d")
+    if lower == "yesterday":
+        return ("--last", "2d")
+    if s.startswith("-"):
+        return ("--last", s.lstrip("-"))
+    if _ABSOLUTE_TS_RE.match(s):
+        # log show accepts "YYYY-MM-DD HH:MM:SS"; pad missing time as midnight.
+        if "T" in s:
+            s = s.replace("T", " ")
+        if " " not in s:
+            s = f"{s} 00:00:00"
+        elif s.count(":") == 1:
+            s = f"{s}:00"
+        return ("--start", s)
+    return ("--last", "1h")
 
 
 class Transport(StrEnum):
@@ -66,8 +123,7 @@ async def _get_journal_logs(
     Raises:
         FileNotFoundError: If journalctl command is not available.
     """
-
-    cmd = get_command("journal_logs")
+    cmd = get_command("journal_logs", platform=Platform.LINUX)
     return await cmd.run(
         host=host,
         lines=lines,
@@ -75,6 +131,32 @@ async def _get_journal_logs(
         priority=priority,
         since=since,
         transport=transport,
+    )
+
+
+async def _get_macos_logs(
+    host: Host | None = None,
+    time_flag: str = "--last",
+    time_value: str = "1h",
+    subsystem: str | None = None,
+    process: str | None = None,
+    predicate: str | None = None,
+    level: str | None = None,
+) -> tuple[int, str, str]:
+    """Execute macOS ``log show`` with optional filters.
+
+    ``time_flag`` is either ``--last`` (relative durations like ``1h``) or
+    ``--start`` (absolute ``YYYY-MM-DD HH:MM:SS``).
+    """
+    cmd = get_command("journal_logs", platform=Platform.MACOS)
+    return await cmd.run(
+        host=host,
+        time_flag=time_flag,
+        time_value=time_value,
+        subsystem=subsystem,
+        process=process,
+        predicate=predicate,
+        level=level,
     )
 
 
@@ -122,9 +204,21 @@ async def get_journal_logs(
 
     To get audit logs, use transport='audit'.
     """
-    returncode, stdout, stderr = await _get_journal_logs(
-        lines=lines, host=host, unit=unit, priority=priority, since=since, transport=transport
-    )
+    platform = await detect_platform(host)
+
+    if platform == Platform.MACOS:
+        time_flag, time_value = _macos_log_show_time_args(since)
+        returncode, stdout, stderr = await _get_macos_logs(
+            host=host,
+            time_flag=time_flag,
+            time_value=time_value,
+            process=unit or None,
+            level=_PRIORITY_TO_MACOS_LEVEL.get(priority.strip().lower()) if priority else None,
+        )
+    else:
+        returncode, stdout, stderr = await _get_journal_logs(
+            lines=lines, host=host, unit=unit, priority=priority, since=since, transport=transport
+        )
 
     if returncode != 0:
         raise ToolError(f"Error reading journal logs: {stderr}")
@@ -133,6 +227,10 @@ async def get_journal_logs(
         raise ToolError("No journal entries found matching the criteria.")
 
     entries = [line for line in stdout.strip().splitlines() if line]
+
+    # macOS `log show` has no native line-limit flag — slice in Python.
+    if platform == Platform.MACOS:
+        entries = entries[-lines:]
 
     return LogEntries(
         entries=entries,

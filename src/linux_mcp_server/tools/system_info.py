@@ -13,10 +13,17 @@ from linux_mcp_server.models import DiskUsage
 from linux_mcp_server.models import SystemInfo
 from linux_mcp_server.models import SystemMemory
 from linux_mcp_server.parsers import parse_cpu_info
+from linux_mcp_server.parsers import parse_df_posix
 from linux_mcp_server.parsers import parse_free_output
+from linux_mcp_server.parsers import parse_macos_cpu_info
+from linux_mcp_server.parsers import parse_macos_memory_info
+from linux_mcp_server.parsers import parse_macos_system_info
+from linux_mcp_server.parsers import parse_mount_fstypes
 from linux_mcp_server.parsers import parse_system_info
 from linux_mcp_server.server import mcp
 from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from linux_mcp_server.utils.platform import detect_platform
+from linux_mcp_server.utils.platform import Platform
 from linux_mcp_server.utils.types import Host
 from linux_mcp_server.utils.validation import is_successful_output
 
@@ -37,17 +44,19 @@ async def get_system_information(
     Retrieves hostname, OS name/version, kernel version, architecture,
     system uptime, and last boot time.
     """
-    group = get_command_group("system_info")
+    platform = await detect_platform(host)
+    group_name = "system_info_macos" if platform == Platform.MACOS else "system_info"
+    group = get_command_group(group_name)
     results = {}
 
-    # Execute all commands in the group
     for name, cmd in group.commands.items():
         returncode, stdout, _ = await cmd.run(host=host)
         if is_successful_output(returncode, stdout):
             results[name] = stdout
 
-    info = parse_system_info(results)
-    return info
+    if platform == Platform.MACOS:
+        return parse_macos_system_info(results)
+    return parse_system_info(results)
 
 
 @mcp.tool(
@@ -66,15 +75,18 @@ async def get_cpu_information(
     Retrieves CPU model, core counts (logical and physical), frequency,
     and current load averages (1, 5, and 15 minute).
     """
-    group = get_command_group("cpu_info")
+    platform = await detect_platform(host)
+    group_name = "cpu_info_macos" if platform == Platform.MACOS else "cpu_info"
+    group = get_command_group(group_name)
     results = {}
 
-    # Execute all commands in the group
     for name, cmd in group.commands.items():
         returncode, stdout, _ = await cmd.run(host=host)
         if is_successful_output(returncode, stdout):
             results[name] = stdout
 
+    if platform == Platform.MACOS:
+        return parse_macos_cpu_info(results)
     return parse_cpu_info(results)
 
 
@@ -94,9 +106,12 @@ async def get_memory_information(
     Retrieves physical RAM and swap usage including total, used, free,
     shared, buffers, cached, and available memory.
     """
-    # Execute free command
-    free_cmd = get_command("memory_info", "free")
+    platform = await detect_platform(host)
 
+    if platform == Platform.MACOS:
+        return await _get_memory_macos(host)
+
+    free_cmd = get_command("memory_info", "free")
     try:
         returncode, stdout, stderr = await free_cmd.run(host=host)
     except Exception as e:
@@ -105,6 +120,22 @@ async def get_memory_information(
     if not is_successful_output(returncode, stdout):
         raise ToolError(f"Unable to retrieve memory information: {stderr}")
     return parse_free_output(stdout)
+
+
+async def _get_memory_macos(host: Host) -> SystemMemory:
+    group = get_command_group("memory_info_macos")
+    results: dict[str, str] = {}
+    for name, cmd in group.commands.items():
+        try:
+            returncode, stdout, _ = await cmd.run(host=host)
+        except Exception as e:
+            raise ToolError(f"Error gathering memory information: {str(e)}") from e
+        if is_successful_output(returncode, stdout):
+            results[name] = stdout
+
+    if "memsize" not in results or "vm_stat" not in results:
+        raise ToolError("Unable to retrieve memory information from sysctl/vm_stat")
+    return parse_macos_memory_info(results)
 
 
 @mcp.tool(
@@ -123,7 +154,8 @@ async def get_disk_usage(
     Retrieves filesystem usage for all mounted volumes including size,
     used/available space, utilization percentage, and mount points.
     """
-    cmd = get_command("disk_usage")
+    platform = await detect_platform(host)
+    cmd = get_command("disk_usage", platform=platform)
 
     try:
         returncode, stdout, stderr = await cmd.run(host=host)
@@ -132,6 +164,18 @@ async def get_disk_usage(
 
     if not is_successful_output(returncode, stdout):
         raise ToolError(f"Unable to retrieve disk usage information: {stderr}")
+
+    if platform == Platform.MACOS:
+        # Enrich df rows with fstype from `mount`, which df -k -P doesn't include.
+        mount_fstypes: dict[str, str] = {}
+        try:
+            mount_cmd = get_command("disk_fstype_macos")
+            m_rc, m_out, _ = await mount_cmd.run(host=host)
+            if is_successful_output(m_rc, m_out):
+                mount_fstypes = parse_mount_fstypes(m_out)
+        except Exception:
+            pass
+        return parse_df_posix(stdout, mount_fstypes=mount_fstypes)
 
     try:
         data = json.loads(stdout)
@@ -157,15 +201,22 @@ async def get_hardware_information(
     PCI devices, USB devices, and DMI/SMBIOS data (system manufacturer,
     model, BIOS version, etc.). Some information may require root privileges.
     """
-    group = get_command_group("hardware_info")
+    platform = await detect_platform(host)
+    group_name = "hardware_info_macos" if platform == Platform.MACOS else "hardware_info"
+    group = get_command_group(group_name)
     results: dict[str, str | list[str]] = {}
 
-    # Execute all commands in the group
     for name, cmd in group.commands.items():
         try:
             returncode, stdout, stderr = await cmd.run(host=host)
             if is_successful_output(returncode, stdout):
-                results[name] = stdout if name == "lscpu" else stdout.splitlines()
+                # `system_profiler` output is large but useful as a single blob;
+                # the Linux `lscpu` blob is kept whole too. Other Linux commands
+                # historically returned lists of lines.
+                if platform == Platform.MACOS or name == "lscpu":
+                    results[name] = stdout
+                else:
+                    results[name] = stdout.splitlines()
             else:
                 results[name] = f"Error retrieving {name}: {stderr}"
         except FileNotFoundError:

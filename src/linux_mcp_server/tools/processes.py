@@ -13,6 +13,7 @@ from linux_mcp_server.parsers import parse_proc_status
 from linux_mcp_server.parsers import parse_ps_output
 from linux_mcp_server.server import mcp
 from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from linux_mcp_server.utils.platform import detect_platform
 from linux_mcp_server.utils.types import Host
 from linux_mcp_server.utils.validation import is_successful_output
 
@@ -33,7 +34,8 @@ async def list_processes(
     Retrieves a snapshot of all running processes with details including PID,
     user, CPU/memory usage, process state, start time, and command line.
     """
-    cmd = get_command("list_processes")
+    platform = await detect_platform(host)
+    cmd = get_command("list_processes", platform=platform)
     returncode, stdout, _ = await cmd.run(host=host)
 
     if is_successful_output(returncode, stdout):

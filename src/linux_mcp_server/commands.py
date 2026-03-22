@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 
 from linux_mcp_server.connection.ssh import execute_with_fallback
+from linux_mcp_server.utils.platform import Platform
 
 
 class CommandSpec(BaseModel):
@@ -89,9 +90,13 @@ class CommandGroup(BaseModel):
 COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
     {
         # === Services ===
+        # Platform-specific commands use "linux" and "macos" subcommands
+        # "default" is kept for backward compatibility and defaults to Linux behavior
         "list_services": CommandGroup(
             commands={
                 "default": CommandSpec(args=("systemctl", "list-units", "--type=service", "--all", "--no-pager")),
+                "linux": CommandSpec(args=("systemctl", "list-units", "--type=service", "--all", "--no-pager")),
+                "macos": CommandSpec(args=("launchctl", "list")),
             }
         ),
         "running_services": CommandGroup(
@@ -99,16 +104,33 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "default": CommandSpec(
                     args=("systemctl", "list-units", "--type=service", "--state=running", "--no-pager")
                 ),
+                "linux": CommandSpec(
+                    args=("systemctl", "list-units", "--type=service", "--state=running", "--no-pager")
+                ),
+                # launchctl list shows all loaded services; filtering done in code
+                "macos": CommandSpec(args=("launchctl", "list")),
             }
         ),
         "service_status": CommandGroup(
             commands={
                 "default": CommandSpec(args=("systemctl", "status", "{service_name}", "--no-pager", "--full")),
+                "linux": CommandSpec(args=("systemctl", "status", "{service_name}", "--no-pager", "--full")),
+                # launchctl print requires domain/label format (e.g., system/com.apple.service)
+                "macos": CommandSpec(args=("launchctl", "print", "{domain}/{service_name}")),
             }
         ),
         "service_logs": CommandGroup(
             commands={
                 "default": CommandSpec(args=("journalctl", "-u", "{service_name}", "-n", "{lines}", "--no-pager")),
+                "linux": CommandSpec(args=("journalctl", "-u", "{service_name}", "-n", "{lines}", "--no-pager")),
+                # macOS uses log command with process filter
+                "macos": CommandSpec(
+                    args=("log", "show", "--last", "{time_spec}", "--style", "syslog"),
+                    optional_flags={
+                        "process": ("--process", "{process}"),
+                        "predicate": ("--predicate", "{predicate}"),
+                    },
+                ),
             }
         ),
         # === Network ===
@@ -118,6 +140,12 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                     args=("ss", "-tunap"),
                     fallback=("netstat", "-tunap"),
                 ),
+                "linux": CommandSpec(
+                    args=("ss", "-tunap"),
+                    fallback=("netstat", "-tunap"),
+                ),
+                # lsof gives us protocol/state/local/remote/process in one shot.
+                "macos": CommandSpec(args=("lsof", "-nP", "-iTCP", "-iUDP")),
             }
         ),
         "listening_ports": CommandGroup(
@@ -126,6 +154,11 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                     args=("ss", "-tulnp"),
                     fallback=("netstat", "-tulnp"),
                 ),
+                "linux": CommandSpec(
+                    args=("ss", "-tulnp"),
+                    fallback=("netstat", "-tulnp"),
+                ),
+                "macos": CommandSpec(args=("lsof", "-nP", "-iTCP", "-sTCP:LISTEN", "-iUDP")),
             }
         ),
         "network_interfaces": CommandGroup(
@@ -135,7 +168,15 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "stats": CommandSpec(args=("cat", "/proc/net/dev")),
             }
         ),
+        "network_interfaces_macos": CommandGroup(
+            commands={
+                "ifconfig": CommandSpec(args=("ifconfig", "-a")),
+                # netstat -ibn gives byte counters per interface.
+                "stats": CommandSpec(args=("netstat", "-ibn")),
+            }
+        ),
         # === Logs ===
+        # Platform-specific log commands
         "journal_logs": CommandGroup(
             commands={
                 "default": CommandSpec(
@@ -145,6 +186,27 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                         "priority": ("--priority", "{priority}"),
                         "since": ("--since", "{since}"),
                         "transport": ("_TRANSPORT={transport}",),
+                    },
+                ),
+                "linux": CommandSpec(
+                    args=("journalctl", "-n", "{lines}", "--no-pager"),
+                    optional_flags={
+                        "unit": ("--unit", "{unit}"),
+                        "priority": ("--priority", "{priority}"),
+                        "since": ("--since", "{since}"),
+                        "transport": ("_TRANSPORT={transport}",),
+                    },
+                ),
+                # macOS unified logging system. The time flag is parameterised so the
+                # tool can pass either ``--last 1h`` (relative) or ``--start "..."``
+                # (absolute).  ``--style syslog`` keeps the output parseable.
+                "macos": CommandSpec(
+                    args=("log", "show", "{time_flag}", "{time_value}", "--style", "syslog"),
+                    optional_flags={
+                        "subsystem": ("--subsystem", "{subsystem}"),
+                        "process": ("--process", "{process}"),
+                        "predicate": ("--predicate", "{predicate}"),
+                        "level": ("--level", "{level}"),
                     },
                 ),
             }
@@ -158,6 +220,9 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
         "list_processes": CommandGroup(
             commands={
                 "default": CommandSpec(args=("ps", "aux", "--sort=-%cpu")),
+                "linux": CommandSpec(args=("ps", "aux", "--sort=-%cpu")),
+                # BSD ps rejects GNU's --sort flag; -r sorts by current CPU usage.
+                "macos": CommandSpec(args=("ps", "aux", "-r")),
             }
         ),
         "process_info": CommandGroup(
@@ -179,6 +244,24 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                         "--json",
                     )
                 ),
+                "linux": CommandSpec(
+                    args=(
+                        "lsblk",
+                        "-o",
+                        "NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE,MODEL",
+                        "--json",
+                    )
+                ),
+                # diskutil emits a plist; parser turns it into the BlockDevices shape.
+                "macos": CommandSpec(args=("diskutil", "list", "-plist")),
+            }
+        ),
+        # Per-disk metadata (Internal / MediaName / VirtualOrPhysical). The list
+        # command above doesn't carry these, so the tool fans out one info call
+        # per whole-disk to enrich the result.
+        "disk_info_macos": CommandGroup(
+            commands={
+                "default": CommandSpec(args=("diskutil", "info", "-plist", "{disk_id}")),
             }
         ),
         "disk_usage": CommandGroup(
@@ -186,11 +269,26 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "default": CommandSpec(
                     args=("findmnt", "--df", "--json"),
                 ),
+                "linux": CommandSpec(
+                    args=("findmnt", "--df", "--json"),
+                ),
+                # findmnt is Linux-only; df -k -P gives portable, parseable columns.
+                "macos": CommandSpec(args=("df", "-k", "-P")),
+            }
+        ),
+        # macOS df doesn't include fstype; `mount` does. The tool joins these.
+        "disk_fstype_macos": CommandGroup(
+            commands={
+                "default": CommandSpec(args=("mount",)),
             }
         ),
         "list_directories_size": CommandGroup(
             commands={
                 "default": CommandSpec(args=("du", "-b", "--one-file-system", "--max-depth=1", "{path}")),
+                "linux": CommandSpec(args=("du", "-b", "--one-file-system", "--max-depth=1", "{path}")),
+                # BSD du has no -b; -k reports KB (parser multiplies by 1024).
+                # -L follows symlinks so paths like /etc (-> /private/etc) resolve.
+                "macos": CommandSpec(args=("du", "-L", "-k", "-x", "-d", "1", "{path}")),
             }
         ),
         "list_directories_name": CommandGroup(
@@ -198,12 +296,40 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "default": CommandSpec(
                     args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%f\\n")
                 ),
+                "linux": CommandSpec(
+                    args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%f\\n")
+                ),
+                # BSD find has no -printf; emits full paths — parser strips basename.
+                # -L follows symlinks so paths like /etc (-> /private/etc) resolve.
+                "macos": CommandSpec(args=("find", "-L", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "d")),
             }
         ),
         "list_directories_modified": CommandGroup(
             commands={
                 "default": CommandSpec(
                     args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%T@\\t%f\\n")
+                ),
+                "linux": CommandSpec(
+                    args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%T@\\t%f\\n")
+                ),
+                "macos": CommandSpec(
+                    args=(
+                        "find",
+                        "-L",
+                        "{path}",
+                        "-mindepth",
+                        "1",
+                        "-maxdepth",
+                        "1",
+                        "-type",
+                        "d",
+                        "-exec",
+                        "stat",
+                        "-f",
+                        "%m\t%N",
+                        "{{}}",
+                        "+",
+                    )
                 ),
             }
         ),
@@ -212,6 +338,28 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "default": CommandSpec(
                     args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "f", "-printf", "%s\\t%f\\n")
                 ),
+                "linux": CommandSpec(
+                    args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "f", "-printf", "%s\\t%f\\n")
+                ),
+                "macos": CommandSpec(
+                    args=(
+                        "find",
+                        "-L",
+                        "{path}",
+                        "-mindepth",
+                        "1",
+                        "-maxdepth",
+                        "1",
+                        "-type",
+                        "f",
+                        "-exec",
+                        "stat",
+                        "-f",
+                        "%z\t%N",
+                        "{{}}",
+                        "+",
+                    )
+                ),
             }
         ),
         "list_files_name": CommandGroup(
@@ -219,12 +367,38 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "default": CommandSpec(
                     args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "f", "-printf", "%f\\n")
                 ),
+                "linux": CommandSpec(
+                    args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "f", "-printf", "%f\\n")
+                ),
+                "macos": CommandSpec(args=("find", "-L", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "f")),
             }
         ),
         "list_files_modified": CommandGroup(
             commands={
                 "default": CommandSpec(
                     args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "f", "-printf", "%T@\\t%f\\n")
+                ),
+                "linux": CommandSpec(
+                    args=("find", "{path}", "-mindepth", "1", "-maxdepth", "1", "-type", "f", "-printf", "%T@\\t%f\\n")
+                ),
+                "macos": CommandSpec(
+                    args=(
+                        "find",
+                        "-L",
+                        "{path}",
+                        "-mindepth",
+                        "1",
+                        "-maxdepth",
+                        "1",
+                        "-type",
+                        "f",
+                        "-exec",
+                        "stat",
+                        "-f",
+                        "%m\t%N",
+                        "{{}}",
+                        "+",
+                    )
                 ),
             }
         ),
@@ -249,6 +423,16 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "boot_time": CommandSpec(args=("uptime", "-s")),
             }
         ),
+        "system_info_macos": CommandGroup(
+            commands={
+                "hostname": CommandSpec(args=("hostname",)),
+                "sw_vers": CommandSpec(args=("sw_vers",)),
+                "kernel": CommandSpec(args=("uname", "-r")),
+                "arch": CommandSpec(args=("uname", "-m")),
+                "uptime": CommandSpec(args=("uptime",)),
+                "boot_time": CommandSpec(args=("sysctl", "-n", "kern.boottime")),
+            }
+        ),
         "cpu_info": CommandGroup(
             commands={
                 "model": CommandSpec(args=("grep", "-m", "1", "model name", "/proc/cpuinfo")),
@@ -259,9 +443,35 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "top_snapshot": CommandSpec(args=("top", "-bn1")),
             }
         ),
+        "cpu_info_macos": CommandGroup(
+            commands={
+                # sysctl -n returns just the value; one call per attribute keeps parsing trivial.
+                "model": CommandSpec(args=("sysctl", "-n", "machdep.cpu.brand_string")),
+                "logical_cores": CommandSpec(args=("sysctl", "-n", "hw.logicalcpu")),
+                "physical_cores": CommandSpec(args=("sysctl", "-n", "hw.physicalcpu")),
+                # Intel Macs only — hw.cpufrequency is absent on Apple Silicon.
+                "frequency": CommandSpec(args=("sysctl", "-n", "hw.cpufrequency")),
+                # Apple Silicon exposes per-core P-state tables via the IORegistry.
+                # voltage-states5-sram (P-cluster) is a binary blob of (Hz, mV) pairs.
+                # Parser extracts the max frequency; this is the same source fastfetch uses.
+                "freq_states_plist": CommandSpec(
+                    args=("ioreg", "-arc", "AppleARMIODevice", "-k", "voltage-states5-sram")
+                ),
+                "load_avg": CommandSpec(args=("sysctl", "-n", "vm.loadavg")),
+                # top on macOS is interactive without -l; -l 1 takes a one-shot sample.
+                "top_snapshot": CommandSpec(args=("top", "-l", "1", "-n", "0")),
+            }
+        ),
         "memory_info": CommandGroup(
             commands={
                 "free": CommandSpec(args=("free", "-b", "-w")),
+            }
+        ),
+        "memory_info_macos": CommandGroup(
+            commands={
+                "memsize": CommandSpec(args=("sysctl", "-n", "hw.memsize")),
+                "vm_stat": CommandSpec(args=("vm_stat",)),
+                "swapusage": CommandSpec(args=("sysctl", "-n", "vm.swapusage")),
             }
         ),
         "hardware_info": CommandGroup(
@@ -269,6 +479,15 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "lscpu": CommandSpec(args=("lscpu",)),
                 "lspci": CommandSpec(args=("lspci",)),
                 "lsusb": CommandSpec(args=("lsusb",)),
+            }
+        ),
+        "hardware_info_macos": CommandGroup(
+            commands={
+                "hardware": CommandSpec(args=("system_profiler", "SPHardwareDataType")),
+                # SPUSBDataType returns empty on recent macOS without elevation; ioreg works reliably.
+                "usb": CommandSpec(args=("ioreg", "-p", "IOUSB", "-l", "-w", "0")),
+                # SPPCIDataType is empty on Apple Silicon; Thunderbolt/USB4 is the modern equivalent.
+                "pci": CommandSpec(args=("system_profiler", "SPThunderboltDataType")),
             }
         ),
     }
@@ -296,20 +515,47 @@ def get_command_group(name: str) -> CommandGroup:
         raise KeyError(f"Command '{name}' not found in registry. Available: {available}") from e
 
 
-def get_command(name: str, subcommand: str = "default") -> CommandSpec:
+def get_command(
+    name: str,
+    subcommand: str = "default",
+    platform: Platform | None = None,
+) -> CommandSpec:
     """Get a command spec from the registry.
 
     Args:
         name: The command name in the registry.
         subcommand: The subcommand key within the group (default: "default").
+        platform: Optional platform to get platform-specific command variant.
+            If provided, uses the platform value (e.g., "linux", "macos") as
+            the subcommand key if available.
 
     Returns:
-        The CommandSpec for the given name and subcommand.
+        The CommandSpec for the given name and subcommand/platform.
 
     Raises:
         KeyError: If the command name or subcommand is not found.
+
+    Examples:
+        # Get default (Linux) command
+        >>> get_command("list_services")
+
+        # Get macOS-specific command
+        >>> get_command("list_services", platform=Platform.MACOS)
+
+        # Get a specific subcommand
+        >>> get_command("network_interfaces", subcommand="brief")
     """
     group = get_command_group(name)
+
+    # If platform is specified, try to use platform-specific subcommand
+    if platform is not None:
+        platform_key = platform.value  # "linux" or "macos"
+        if platform_key in group.commands:
+            return group.commands[platform_key]
+        # Fall back to default if platform-specific version not available
+        if "default" in group.commands:
+            return group.commands["default"]
+
     try:
         return group.commands[subcommand]
     except KeyError as e:
@@ -340,9 +586,14 @@ def substitute_command_args(args: Sequence[str], **kwargs: object) -> tuple[str,
     except KeyError as e:
         raise ValueError(f"Missing required placeholder: {e}") from e
 
-    # Validate all placeholders were replaced (catches edge cases like nested braces)
+    # Validate that all *named* placeholders were replaced. Bare ``{}`` is allowed —
+    # it appears in shell idioms like ``find ... -exec stat ... {} +`` (where the
+    # spec uses ``"{{}}"`` to produce a literal ``{}``).
+    import re
+
+    placeholder_re = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*\}")
     for arg in result:
-        if "{" in arg and "}" in arg:
+        if placeholder_re.search(arg):
             raise ValueError(f"Unsubstituted placeholder in command argument: {arg}")
 
     return result

@@ -4,15 +4,23 @@ from mcp.types import ToolAnnotations
 
 from linux_mcp_server.audit import log_tool_call
 from linux_mcp_server.commands import get_command
+from linux_mcp_server.commands import get_command_group
 from linux_mcp_server.formatters import format_listening_ports
 from linux_mcp_server.formatters import format_network_connections
 from linux_mcp_server.formatters import format_network_interfaces
+from linux_mcp_server.parsers import merge_macos_interfaces
+from linux_mcp_server.parsers import parse_ifconfig
 from linux_mcp_server.parsers import parse_ip_brief
+from linux_mcp_server.parsers import parse_lsof_connections
+from linux_mcp_server.parsers import parse_lsof_listening
+from linux_mcp_server.parsers import parse_netstat_ibn
 from linux_mcp_server.parsers import parse_proc_net_dev
 from linux_mcp_server.parsers import parse_ss_connections
 from linux_mcp_server.parsers import parse_ss_listening
 from linux_mcp_server.server import mcp
 from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from linux_mcp_server.utils.platform import detect_platform
+from linux_mcp_server.utils.platform import Platform
 from linux_mcp_server.utils.types import Host
 from linux_mcp_server.utils.validation import is_successful_output
 
@@ -33,6 +41,11 @@ async def get_network_interfaces(
     Retrieves all network interfaces with their operational state, IP addresses,
     and traffic statistics (bytes/packets sent/received, errors, dropped packets).
     """
+    platform = await detect_platform(host)
+
+    if platform == Platform.MACOS:
+        return await _get_network_interfaces_macos(host)
+
     interfaces = {}
     stats = {}
 
@@ -53,6 +66,28 @@ async def get_network_interfaces(
     return format_network_interfaces(interfaces, stats)
 
 
+async def _get_network_interfaces_macos(host: Host) -> str:
+    """ifconfig for addresses + netstat -ibn for byte counters."""
+    group = get_command_group("network_interfaces_macos")
+    ifconfig_out = ""
+    netstat_out = ""
+    for name, cmd in group.commands.items():
+        rc, stdout, _ = await cmd.run(host=host)
+        if not is_successful_output(rc, stdout):
+            continue
+        if name == "ifconfig":
+            ifconfig_out = stdout
+        elif name == "stats":
+            netstat_out = stdout
+
+    interfaces = parse_ifconfig(ifconfig_out)
+    stats = parse_netstat_ibn(netstat_out)
+    interfaces = merge_macos_interfaces(interfaces, stats)
+    # format_network_interfaces expects stats keyed by interface; on macOS the
+    # values are already merged into the NetworkInterface objects, so pass {}.
+    return format_network_interfaces(interfaces, {})
+
+
 @mcp.tool(
     title="Get network connections",
     description="Get detailed information about active network connections.",
@@ -69,12 +104,13 @@ async def get_network_connections(
     Retrieves all established and pending network connections including protocol,
     state, local/remote addresses and ports, and associated process information.
     """
-    cmd = get_command("network_connections")
+    platform = await detect_platform(host)
+    cmd = get_command("network_connections", platform=platform)
 
     returncode, stdout, stderr = await cmd.run(host=host)
 
     if is_successful_output(returncode, stdout):
-        connections = parse_ss_connections(stdout)
+        connections = parse_lsof_connections(stdout) if platform == Platform.MACOS else parse_ss_connections(stdout)
         return format_network_connections(connections)
     return f"Error getting network connections: return code {returncode}, stderr: {stderr}"
 
@@ -95,11 +131,12 @@ async def get_listening_ports(
     Retrieves all ports with services actively listening for connections,
     including protocol (TCP/UDP), bind address, port number, and process name.
     """
-    cmd = get_command("listening_ports")
+    platform = await detect_platform(host)
+    cmd = get_command("listening_ports", platform=platform)
 
     returncode, stdout, stderr = await cmd.run(host=host)
 
     if is_successful_output(returncode, stdout):
-        ports = parse_ss_listening(stdout)
+        ports = parse_lsof_listening(stdout) if platform == Platform.MACOS else parse_ss_listening(stdout)
         return format_listening_ports(ports)
     return f"Error getting listening ports: return code {returncode}, stderr: {stderr}"

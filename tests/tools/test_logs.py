@@ -18,7 +18,12 @@ def mock_allowed_log_paths(mocker):
 
 
 class TestGetJournalLogs:
-    """Tests for get_journal_logs tool."""
+    """Tests for get_journal_logs tool (Linux behavior)."""
+
+    @pytest.fixture(autouse=True)
+    def _force_linux(self, mock_platform_linux):
+        """Pin platform detection to Linux so this class works on macOS hosts."""
+        return mock_platform_linux
 
     @pytest.mark.parametrize(
         "params, expected_args, expected_fields",

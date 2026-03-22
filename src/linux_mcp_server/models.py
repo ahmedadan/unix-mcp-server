@@ -1,6 +1,7 @@
 import typing as t
 
 from datetime import datetime
+from enum import Enum
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -158,6 +159,10 @@ class BlockDevice(BaseModel):
     mountpoint: str | None = None
     fstype: str | None = None
     model: str | None = None
+    # Populated on macOS from diskutil; None on Linux where lsblk doesn't expose it.
+    internal: bool | None = None
+    # For macOS APFS containers, the backing physical partition (e.g. "disk6s2").
+    physical_store: str | None = None
     children: list["BlockDevice"] = []
 
 
@@ -198,3 +203,41 @@ class LogEntries(BaseModel):
     @field_serializer("unit", "path")
     def serialize_empty_as_null(self, value: str | Path | None) -> str | Path | None:
         return value or None
+
+
+### macOS launchd models ###
+class LaunchdServiceStatus(str, Enum):
+    """Status values for launchd services."""
+
+    RUNNING = "running"
+    STOPPED = "stopped"
+    UNKNOWN = "unknown"
+
+
+class LaunchdService(BaseModel):
+    """Parsed launchd service information from launchctl list output.
+
+    Attributes:
+        label: Service identifier (e.g., "com.apple.Finder").
+        pid: Process ID if running, None if not.
+        status: Service status (running, stopped, unknown).
+        last_exit_status: Last exit code from the service.
+        domain: Service domain (system, gui/<uid>, user/<uid>).
+        plist_path: Path to the .plist configuration file.
+        program: Executable path (from launchctl print).
+        program_arguments: Command line arguments.
+        run_at_load: Whether service runs at load time.
+        keep_alive: Whether service should be kept alive.
+    """
+
+    label: str
+    pid: int | None = None
+    status: LaunchdServiceStatus = LaunchdServiceStatus.UNKNOWN
+    last_exit_status: int | None = None
+    domain: str = "system"
+    plist_path: str | None = None
+    # Extended info from launchctl print
+    program: str | None = None
+    program_arguments: list[str] = Field(default_factory=list)
+    run_at_load: bool | None = None
+    keep_alive: bool | None = None
