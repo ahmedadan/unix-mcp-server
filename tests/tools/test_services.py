@@ -5,6 +5,118 @@ import sys
 import pytest
 
 
+class TestMacOSServices:
+    async def test_list_services_includes_launchd_domains(
+        self, mocker, mock_platform_macos, mock_execute_with_fallback, mcp_client
+    ):
+        mocker.patch(
+            "linux_mcp_server.connection.ssh.execute_with_fallback",
+            autospec=True,
+            return_value=(0, "501\n", ""),
+        )
+
+        def run_command(command, **kwargs):
+            del kwargs
+            match command:
+                case ("launchctl", "print", "system"):
+                    return (0, "470 - com.apple.mDNSResponder.reloaded\n", "")
+                case ("launchctl", "print", "gui/501"):
+                    return (0, "123 - com.apple.Finder\n", "")
+                case ("launchctl", "print", "user/501"):
+                    return (0, "0 0 com.apple.csrutil.report\n", "")
+                case _:
+                    return (1, "", f"unexpected command: {command}")
+
+        mock_execute_with_fallback.side_effect = run_command
+
+        result = await mcp_client.call_tool("list_services")
+        result_text = result.content[0].text
+
+        assert "system" in result_text
+        assert "gui/501" in result_text
+        assert "com.apple.mDNSResponder.reloaded" in result_text
+        assert "com.apple.Finder" in result_text
+
+    async def test_get_service_status_resolves_launchd_label_variant(
+        self, mocker, mock_platform_macos, mock_execute_with_fallback, mcp_client
+    ):
+        mocker.patch(
+            "linux_mcp_server.connection.ssh.execute_with_fallback",
+            autospec=True,
+            return_value=(0, "501\n", ""),
+        )
+
+        def run_command(command, **kwargs):
+            del kwargs
+            match command:
+                case ("launchctl", "print", "system/com.apple.mDNSResponder"):
+                    return (1, "", "not found")
+                case ("launchctl", "print", "gui/501/com.apple.mDNSResponder"):
+                    return (1, "", "not found")
+                case ("launchctl", "print", "user/501/com.apple.mDNSResponder"):
+                    return (1, "", "not found")
+                case ("launchctl", "print", "system"):
+                    return (0, "470 - com.apple.mDNSResponder.reloaded\n", "")
+                case ("launchctl", "print", "system/com.apple.mDNSResponder.reloaded"):
+                    return (
+                        0,
+                        "system/com.apple.mDNSResponder.reloaded = {\n"
+                        "  state = running\n"
+                        "  program = /usr/sbin/mDNSResponder\n"
+                        "}\n",
+                        "",
+                    )
+                case _:
+                    return (1, "", f"unexpected command: {command}")
+
+        mock_execute_with_fallback.side_effect = run_command
+
+        result = await mcp_client.call_tool(
+            "get_service_status",
+            arguments={"service_name": "com.apple.mDNSResponder"},
+        )
+        result_text = result.content[0].text
+
+        assert "com.apple.mDNSResponder.reloaded" in result_text
+        assert "mDNSResponder" in result_text
+
+    async def test_get_service_logs_resolves_launchd_label_to_process(
+        self, mocker, mock_platform_macos, mock_execute_with_fallback, mcp_client
+    ):
+        mocker.patch(
+            "linux_mcp_server.connection.ssh.execute_with_fallback",
+            autospec=True,
+            return_value=(0, "501\n", ""),
+        )
+
+        def run_command(command, **kwargs):
+            del kwargs
+            match command:
+                case ("launchctl", "print", "system/com.apple.Finder"):
+                    return (1, "", "not found")
+                case ("launchctl", "print", "gui/501/com.apple.Finder"):
+                    return (
+                        0,
+                        "gui/501/com.apple.Finder = {\n"
+                        "  state = running\n"
+                        "  program = /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder\n"
+                        "}\n",
+                        "",
+                    )
+                case ("log", "show", "--last", "1h", "--style", "syslog", "--process", "Finder"):
+                    return (0, "2026-01-01 Finder[123]: hello\n", "")
+                case _:
+                    return (1, "", f"unexpected command: {command}")
+
+        mock_execute_with_fallback.side_effect = run_command
+
+        result = await mcp_client.call_tool("get_service_logs", arguments={"service_name": "com.apple.Finder"})
+        result_text = result.content[0].text
+
+        assert "com.apple.Finder (Finder)" in result_text
+        assert "hello" in result_text
+
+
 @pytest.mark.skipif(sys.platform != "linux", reason="Only passes on Linux")
 class TestServices:
     async def test_list_services(self, mcp_client):

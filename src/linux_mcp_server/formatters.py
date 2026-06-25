@@ -377,8 +377,8 @@ def format_launchd_services_list(
         Formatted string representation.
     """
     lines = ["=== macOS Services (launchd) ===\n"]
-    lines.append(f"{'Label':<50} {'PID':<8} {'Status':<10} {'Last Exit'}")
-    lines.append("-" * 80)
+    lines.append(f"{'Domain':<12} {'Label':<50} {'PID':<8} {'Status':<10} {'Last Exit'}")
+    lines.append("-" * 93)
 
     for svc in services:
         pid_str = str(svc.pid) if svc.pid is not None else "-"
@@ -390,7 +390,11 @@ def format_launchd_services_list(
         if len(label) > 48:
             label = label[:45] + "..."
 
-        lines.append(f"{label:<50} {pid_str:<8} {status_str:<10} {exit_str}")
+        domain = svc.domain
+        if len(domain) > 10:
+            domain = domain[:9] + "…"
+
+        lines.append(f"{domain:<12} {label:<50} {pid_str:<8} {status_str:<10} {exit_str}")
 
     if running_count is not None and total_count is not None:
         lines.append(f"\n\nSummary: {running_count} of {total_count} services running")

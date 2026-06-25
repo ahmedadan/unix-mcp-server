@@ -111,6 +111,13 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "macos": CommandSpec(args=("launchctl", "list")),
             }
         ),
+        "list_services_macos_domain": CommandGroup(
+            commands={
+                # launchctl list only covers the caller's current bootstrap domain.
+                # launchctl print <domain> exposes system, GUI, and user domains.
+                "default": CommandSpec(args=("launchctl", "print", "{domain}")),
+            }
+        ),
         "service_status": CommandGroup(
             commands={
                 "default": CommandSpec(args=("systemctl", "status", "{service_name}", "--no-pager", "--full")),

@@ -6,6 +6,7 @@ from linux_mcp_server.models import LaunchdService
 from linux_mcp_server.models import LaunchdServiceStatus
 from linux_mcp_server.parsers import parse_launchctl_list
 from linux_mcp_server.parsers import parse_launchctl_print
+from linux_mcp_server.parsers import parse_launchctl_print_domain
 from linux_mcp_server.parsers import parse_launchd_service_count
 
 
@@ -128,6 +129,49 @@ class TestParseLaunchctlPrint:
 
         assert service.label == "com.example.service"
         assert service.status == LaunchdServiceStatus.UNKNOWN
+
+    def test_parse_domain_and_arguments(self):
+        """Test parsing a fully-qualified launchctl print output with arguments."""
+        stdout = textwrap.dedent("""
+            gui/501/com.apple.Finder = {
+                state = running
+                arguments = {
+                    /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+                }
+            }
+        """).strip()
+
+        service = parse_launchctl_print(stdout, "com.apple.Finder")
+
+        assert service.domain == "gui/501"
+        assert service.program_arguments == ["/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"]
+
+
+class TestParseLaunchctlPrintDomain:
+    """Test parsing launchctl print <domain> service tables."""
+
+    def test_parse_domain_services(self):
+        stdout = textwrap.dedent("""
+            system = {
+                service count = 3
+                     470      -     com.apple.mDNSResponder.reloaded
+                       0      0     com.apple.csrutil.report
+                       0   (pe)     com.apple.on-demand
+            }
+        """).strip()
+
+        services = parse_launchctl_print_domain(stdout, "system")
+
+        assert [svc.label for svc in services] == [
+            "com.apple.mDNSResponder.reloaded",
+            "com.apple.csrutil.report",
+            "com.apple.on-demand",
+        ]
+        assert services[0].pid == 470
+        assert services[0].status == LaunchdServiceStatus.RUNNING
+        assert services[1].last_exit_status == 0
+        assert services[2].last_exit_status is None
+        assert all(svc.domain == "system" for svc in services)
 
 
 class TestParseLaunchdServiceCount:

@@ -630,6 +630,46 @@ def parse_launchctl_list(stdout: str) -> list[LaunchdService]:
     return services
 
 
+def parse_launchctl_print_domain(stdout: str, domain: str) -> list[LaunchdService]:
+    """Parse ``launchctl print <domain>`` service table output.
+
+    ``launchctl list`` only shows the caller's current bootstrap domain. The
+    ``print`` form exposes system, GUI, and per-user domains, with service rows
+    shaped like ``470  -  com.apple.mDNSResponder.reloaded`` or
+    ``0  (pe)  com.apple.some-on-demand-service``.
+    """
+    services: list[LaunchdService] = []
+    row_re = re.compile(r"^\s*(?P<pid>\d+|-)\s+(?P<status>\(pe\)|-|-?\d+)\s+(?P<label>\S+)\s*$")
+
+    for line in stdout.splitlines():
+        match = row_re.match(line)
+        if not match:
+            continue
+
+        label = match.group("label").strip()
+        if not label or label in {"=>", "{"}:
+            continue
+
+        pid_text = match.group("pid")
+        pid = int(pid_text) if pid_text.isdigit() and int(pid_text) > 0 else None
+
+        status_text = match.group("status")
+        last_exit = int(status_text) if status_text.lstrip("-").isdigit() else None
+        status = LaunchdServiceStatus.RUNNING if pid is not None else LaunchdServiceStatus.STOPPED
+
+        services.append(
+            LaunchdService(
+                label=label,
+                pid=pid,
+                status=status,
+                last_exit_status=last_exit,
+                domain=domain,
+            )
+        )
+
+    return services
+
+
 def parse_launchctl_print(stdout: str, label: str) -> LaunchdService:
     """Parse launchctl print output for detailed service info.
 
@@ -646,14 +686,32 @@ def parse_launchctl_print(stdout: str, label: str) -> LaunchdService:
         LaunchdService object with extended details.
     """
     service = LaunchdService(label=label)
+    in_arguments = False
 
     for line in stdout.split("\n"):
-        line = line.strip()
-        if not line or "=" not in line:
+        stripped = line.strip()
+        if not stripped:
+            continue
+
+        if in_arguments:
+            if stripped == "}":
+                in_arguments = False
+                continue
+            if "=>" not in stripped and "=" not in stripped:
+                service.program_arguments.append(stripped.strip('"'))
+            continue
+
+        if stripped.startswith(("system/", "gui/", "user/")) and stripped.endswith("= {"):
+            domain_label = stripped.removesuffix("= {").strip()
+            if "/" in domain_label:
+                service.domain = domain_label.rsplit("/", 1)[0]
+            continue
+
+        if "=" not in stripped:
             continue
 
         # Parse key = value pairs
-        key, _, value = line.partition("=")
+        key, _, value = stripped.partition("=")
         key = key.strip()
         value = value.strip()
 
@@ -662,6 +720,8 @@ def parse_launchctl_print(stdout: str, label: str) -> LaunchdService:
             service.status = LaunchdServiceStatus.RUNNING
         elif key == "program":
             service.program = value.strip('"')
+        elif key == "arguments" and value == "{":
+            in_arguments = True
         elif key == "state":
             if "running" in value.lower():
                 service.status = LaunchdServiceStatus.RUNNING
