@@ -1,9 +1,11 @@
 """System information tools."""
 
 import json
+import typing as t
 
 from fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from linux_mcp_server.audit import log_tool_call
 from linux_mcp_server.commands import get_command
@@ -182,6 +184,57 @@ async def get_disk_usage(
         return DiskUsage.model_validate(data)
     except (json.JSONDecodeError, ValueError) as e:
         raise ToolError(f"Error parsing disk usage information: {str(e)}") from e
+
+
+@mcp.tool(
+    title="Get macOS diagnostics",
+    description="Get macOS-specific diagnostics for power, security, Time Machine, and network configuration.",
+    tags={"fixed", "macos", "power", "security", "network", "system"},
+    annotations=ToolAnnotations(readOnlyHint=True),
+)
+@log_tool_call
+@disallow_local_execution_in_containers
+async def get_macos_diagnostics(
+    include_software_updates: t.Annotated[
+        bool,
+        Field(
+            description="Also run softwareupdate -l. This can be slow and may require network access.",
+        ),
+    ] = False,
+    host: Host = None,
+) -> dict[str, str]:
+    """Get useful macOS-only diagnostic state.
+
+    This read-only tool surfaces common macOS support checks: battery/power and
+    thermal state, SIP/Gatekeeper/FileVault status, Time Machine local
+    snapshots, DNS/network configuration, and optionally available software
+    updates.
+    """
+    platform = await detect_platform(host)
+    if platform != Platform.MACOS:
+        raise ToolError("get_macos_diagnostics is only available for macOS targets.")
+
+    group = get_command_group("macos_diagnostics")
+    results: dict[str, str] = {}
+    for name, cmd in group.commands.items():
+        if name == "software_updates" and not include_software_updates:
+            continue
+        try:
+            returncode, stdout, stderr = await cmd.run(host=host)
+        except FileNotFoundError:
+            results[name] = f"{name} command not available"
+            continue
+        except Exception as e:
+            results[name] = f"Error retrieving {name}: {str(e)}"
+            continue
+
+        output = stdout.strip() or stderr.strip()
+        if returncode == 0 or output:
+            results[name] = output
+        else:
+            results[name] = f"Command failed with return code {returncode}"
+
+    return results
 
 
 @mcp.tool(

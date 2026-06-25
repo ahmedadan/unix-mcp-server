@@ -6,6 +6,7 @@ tools_list = [
     "get_memory_information",
     "get_disk_usage",
     "get_hardware_information",
+    "get_macos_diagnostics",
     "list_services",
     "get_service_status",
     "get_service_logs",

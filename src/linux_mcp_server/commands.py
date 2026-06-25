@@ -497,6 +497,21 @@ COMMANDS: Mapping[str, CommandGroup] = MappingProxyType(
                 "pci": CommandSpec(args=("system_profiler", "SPThunderboltDataType")),
             }
         ),
+        "macos_diagnostics": CommandGroup(
+            commands={
+                "battery": CommandSpec(args=("pmset", "-g", "batt")),
+                "thermal": CommandSpec(args=("pmset", "-g", "therm")),
+                "sip": CommandSpec(args=("csrutil", "status")),
+                "gatekeeper": CommandSpec(args=("spctl", "--status")),
+                "filevault": CommandSpec(args=("fdesetup", "status")),
+                "time_machine_snapshots": CommandSpec(args=("tmutil", "listlocalsnapshots", "/")),
+                "dns": CommandSpec(args=("scutil", "--dns")),
+                "network_hardware": CommandSpec(args=("networksetup", "-listallhardwareports")),
+                "network_state": CommandSpec(args=("scutil", "--nwi")),
+                # This can be slow/network-dependent, so the tool only runs it when requested.
+                "software_updates": CommandSpec(args=("softwareupdate", "-l")),
+            }
+        ),
     }
 )
 

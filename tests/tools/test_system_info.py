@@ -7,6 +7,8 @@ import pytest
 
 from fastmcp import exceptions
 
+from linux_mcp_server.utils.platform import Platform
+
 
 @pytest.fixture(autouse=True)
 def _force_linux(mock_platform_linux):
@@ -312,3 +314,47 @@ async def test_get_hardware_information_remote_execution(mcp_client, mock_execut
     mock_execute.assert_called()
     call_kwargs = mock_execute.call_args[1]
     assert call_kwargs["host"] == "remote.host.com"
+
+
+async def test_get_macos_diagnostics_success(mcp_client, mock_execute, mocker):
+    """Test macOS diagnostics runs the fast default checks and skips updates by default."""
+
+    async def detect_macos(host=None):
+        return Platform.MACOS
+
+    mocker.patch("linux_mcp_server.tools.system_info.detect_platform", side_effect=detect_macos)
+
+    def run_command(command, **kwargs):
+        del kwargs
+        return (0, f"output for {' '.join(command)}", "")
+
+    mock_execute.side_effect = run_command
+
+    result = await mcp_client.call_tool("get_macos_diagnostics")
+    content = result.structured_content
+
+    assert "battery" in content
+    assert "sip" in content
+    assert "software_updates" not in content
+    assert all("output for" in value for value in content.values())
+
+
+async def test_get_macos_diagnostics_includes_updates_when_requested(mcp_client, mock_execute, mocker):
+    """Test macOS diagnostics includes softwareupdate -l when requested."""
+
+    async def detect_macos(host=None):
+        return Platform.MACOS
+
+    mocker.patch("linux_mcp_server.tools.system_info.detect_platform", side_effect=detect_macos)
+    mock_execute.return_value = (0, "ok", "")
+
+    result = await mcp_client.call_tool("get_macos_diagnostics", {"include_software_updates": True})
+    content = result.structured_content
+
+    assert "software_updates" in content
+
+
+async def test_get_macos_diagnostics_rejects_linux(mcp_client):
+    """Test macOS diagnostics rejects non-macOS targets."""
+    with pytest.raises(exceptions.ToolError, match="only available for macOS"):
+        await mcp_client.call_tool("get_macos_diagnostics")

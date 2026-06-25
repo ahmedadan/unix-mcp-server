@@ -60,12 +60,12 @@ INSTRUCTIONS_FIXED = """You have access to predefined commands that inspect the 
 
 These tools map to six areas:
 
-- **System:** hostname, OS, kernel, uptime, CPU details, memory and swap, disk usage, hardware (PCI, USB, DMI).
-- **Services:** list systemd units with state; status and journal output for a given unit. Unit names get a `.service` suffix when omitted.
+- **System:** hostname, OS, kernel, uptime, CPU details, memory and swap, disk usage, hardware; macOS targets also expose power, security, Time Machine, update, and network diagnostics.
+- **Services:** list systemd units on Linux or launchd jobs on macOS; get status and logs for a given unit/label. Linux unit names get a `.service` suffix when omitted.
 - **Network:** interfaces and stats, active connections, listening ports and processes.
 - **Processes:** full process list and detailed info for a given PID.
 - **Storage and files:** block devices; list directories or files under a path (sort by size, name, or modification time); read a file. Paths must be absolute.
-- **Logs:** systemd journal with filters (unit, priority, time, transport) and tail of a specific log file. Log file paths are restricted to an allowlist (LINUX_MCP_ALLOWED_LOG_PATHS).
+- **Logs:** systemd journal filters on Linux; unified logging filters (process, subsystem, predicate, level) on macOS; and tail of a specific log file. Log file paths are restricted to an allowlist (LINUX_MCP_ALLOWED_LOG_PATHS).
 
 ## Behavior
 
@@ -73,7 +73,7 @@ These tools map to six areas:
 - **Containers:** If the `container` environment variable is set, tools refuse to run locally; a remote `host` must be used.
 - **Read-only vs destructive:** All tools are marked read-only. Do not expect to be able to modify the system.
 - **Log file access:** requires explicit allowlist configuration via LINUX_MCP_ALLOWED_LOG_PATHS
-- **Service names:** automatically append '.service' suffix if not provided
+- **Service names:** Linux service names automatically append '.service' suffix if not provided; macOS service names are launchd labels such as com.apple.Finder
 - **File paths:** must be absolute
 """
 
@@ -109,7 +109,7 @@ You must validate a script before it will be allowed to run.
 - **Remote execution:** Every tool accepts an optional `host` argument. When set, the work runs on that host over SSH instead of locally.
 - **Containers:** If the `container` environment variable is set, tools refuse to run locally; a remote `host` must be used.
 - **Log file access:** requires explicit allowlist configuration via LINUX_MCP_ALLOWED_LOG_PATHS
-- **Service names:** automatically append '.service' suffix if not provided
+- **Service names:** Linux service names automatically append '.service' suffix if not provided; macOS service names are launchd labels such as com.apple.Finder
 - **File paths:** must be absolute
 """
 
@@ -119,12 +119,12 @@ INSTRUCTIONS_BOTH = """You have access to two kinds of tools: predefined command
 
 These tools map to six areas:
 
-- **System:** hostname, OS, kernel, uptime, CPU details, memory and swap, disk usage, hardware (PCI, USB, DMI).
-- **Services:** list systemd units with state; status and journal output for a given unit. Unit names get a `.service` suffix when omitted.
+- **System:** hostname, OS, kernel, uptime, CPU details, memory and swap, disk usage, hardware; macOS targets also expose power, security, Time Machine, update, and network diagnostics.
+- **Services:** list systemd units on Linux or launchd jobs on macOS; get status and logs for a given unit/label. Linux unit names get a `.service` suffix when omitted.
 - **Network:** interfaces and stats, active connections, listening ports and processes.
 - **Processes:** full process list and detailed info for a given PID.
 - **Storage and files:** block devices; list directories or files under a path (sort by size, name, or modification time); read a file. Paths must be absolute.
-- **Logs:** systemd journal with filters (unit, priority, time, transport) and tail of a specific log file. Log file paths are restricted to an allowlist (LINUX_MCP_ALLOWED_LOG_PATHS).
+- **Logs:** systemd journal filters on Linux; unified logging filters (process, subsystem, predicate, level) on macOS; and tail of a specific log file. Log file paths are restricted to an allowlist (LINUX_MCP_ALLOWED_LOG_PATHS).
 
 ## Script tools
 
@@ -155,7 +155,7 @@ These tools map to six areas:
 - **Remote execution:** Every tool accepts an optional `host` argument. When set, the work runs on that host over SSH instead of locally.
 - **Containers:** If the `container` environment variable is set, tools refuse to run locally; a remote `host` must be used.
 - **Log file access:** requires explicit allowlist configuration via LINUX_MCP_ALLOWED_LOG_PATHS
-- **Service names:** automatically append '.service' suffix if not provided
+- **Service names:** Linux service names automatically append '.service' suffix if not provided; macOS service names are launchd labels such as com.apple.Finder
 - **File paths:** must be absolute
 """
 

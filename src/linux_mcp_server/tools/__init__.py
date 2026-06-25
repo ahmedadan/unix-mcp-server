@@ -34,6 +34,7 @@ from linux_mcp_server.tools.storage import read_file
 from linux_mcp_server.tools.system_info import get_cpu_information
 from linux_mcp_server.tools.system_info import get_disk_usage
 from linux_mcp_server.tools.system_info import get_hardware_information
+from linux_mcp_server.tools.system_info import get_macos_diagnostics
 from linux_mcp_server.tools.system_info import get_memory_information
 from linux_mcp_server.tools.system_info import get_system_information
 
@@ -46,6 +47,7 @@ __all__ = [
     "get_hardware_information",
     "get_journal_logs",
     "get_listening_ports",
+    "get_macos_diagnostics",
     "get_memory_information",
     "get_network_connections",
     "get_network_interfaces",

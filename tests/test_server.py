@@ -29,6 +29,7 @@ FIXED_TOOLS = set(
         "get_hardware_information",
         "get_journal_logs",
         "get_listening_ports",
+        "get_macos_diagnostics",
         "get_memory_information",
         "get_network_connections",
         "get_network_interfaces",

@@ -175,6 +175,47 @@ class TestGetJournalLogs:
         assert len(content["entries"]) == 3
 
 
+class TestGetMacOSLogs:
+    """Tests for get_journal_logs macOS unified logging behavior."""
+
+    @pytest.fixture(autouse=True)
+    def _force_macos(self, mock_platform_macos):
+        return mock_platform_macos
+
+    async def test_macos_unified_log_filters(self, mcp_client, mock_execute_with_fallback):
+        mock_execute_with_fallback.return_value = (
+            0,
+            "2026-01-01 12:00:00 host Finder[123]: one\n2026-01-01 12:00:01 host Finder[123]: two",
+            "",
+        )
+
+        result = await mcp_client.call_tool(
+            "get_journal_logs",
+            {
+                "process": "Finder",
+                "subsystem": "com.apple.finder",
+                "predicate": "eventMessage CONTAINS 'one'",
+                "level": "debug",
+                "since": "-30m",
+                "lines": 1,
+            },
+        )
+
+        content = result.structured_content
+        cmd_args = mock_execute_with_fallback.call_args.args[0]
+
+        assert content["entries"] == ["2026-01-01 12:00:01 host Finder[123]: two"]
+        assert cmd_args[:5] == ("log", "show", "--last", "30m", "--style")
+        assert "--process" in cmd_args
+        assert "Finder" in cmd_args
+        assert "--subsystem" in cmd_args
+        assert "com.apple.finder" in cmd_args
+        assert "--predicate" in cmd_args
+        assert "eventMessage CONTAINS 'one'" in cmd_args
+        assert "--level" in cmd_args
+        assert "debug" in cmd_args
+
+
 class TestReadLogFile:
     """Tests for read_log_file tool."""
 

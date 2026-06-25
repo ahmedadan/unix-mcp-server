@@ -161,9 +161,9 @@ async def _get_macos_logs(
 
 
 @mcp.tool(
-    title="Get journal logs",
-    description="Get systemd journal logs.",
-    tags={"fixed", "journal", "logs", "systemd", "troubleshooting"},
+    title="Get system logs",
+    description="Get system logs (systemd journal on Linux, unified logging on macOS).",
+    tags={"fixed", "journal", "logs", "systemd", "unified-logging", "troubleshooting"},
     annotations=ToolAnnotations(readOnlyHint=True),
 )
 @log_tool_call
@@ -172,8 +172,8 @@ async def get_journal_logs(
     unit: t.Annotated[
         str,
         Field(
-            description="Filter by systemd unit name or pattern",
-            examples=["sshd.service", "nginx", "httpd", "systemd-*", "audit*"],
+            description="Filter by systemd unit name/pattern on Linux or process name on macOS",
+            examples=["sshd.service", "nginx", "httpd", "systemd-*", "Finder", "mDNSResponder"],
         ),
     ] = "",
     priority: t.Annotated[
@@ -192,17 +192,45 @@ async def get_journal_logs(
     ] = "",
     transport: t.Annotated[
         Transport | None,
-        "Filter by journal transport (e.g., 'audit' for audit logs, 'kernel' for kernel messages, 'syslog' for syslog messages)",
+        "Filter by journal transport on Linux (e.g., 'audit', 'kernel', 'syslog'); ignored on macOS",
     ] = None,
+    process: t.Annotated[
+        str,
+        Field(
+            description="macOS unified logging process filter (overrides unit for macOS when set)",
+            examples=["Finder", "mDNSResponder", "kernel", "loginwindow"],
+        ),
+    ] = "",
+    subsystem: t.Annotated[
+        str,
+        Field(
+            description="macOS unified logging subsystem filter",
+            examples=["com.apple.TimeMachine", "com.apple.network", "com.apple.securityd"],
+        ),
+    ] = "",
+    predicate: t.Annotated[
+        str,
+        Field(
+            description="macOS unified logging predicate",
+            examples=["eventMessage CONTAINS 'error'", "category == 'default'"],
+        ),
+    ] = "",
+    level: t.Annotated[
+        str,
+        Field(description="macOS unified logging level", examples=["default", "info", "debug"]),
+    ] = "",
     lines: t.Annotated[int, Field(description="Number of log lines to retrieve. Default: 100", ge=1, le=10_000)] = 100,
     host: Host = None,
 ) -> LogEntries:
-    """Get systemd journal logs.
+    """Get system logs.
 
-    Retrieves entries from the systemd journal with optional filtering by unit,
-    priority level, time range, and transport. Returns timestamped log messages.
+    On Linux, retrieves entries from the systemd journal with optional filtering
+    by unit, priority level, time range, and transport. To get audit logs, use
+    transport='audit'.
 
-    To get audit logs, use transport='audit'.
+    On macOS, retrieves unified log entries with optional process, subsystem,
+    predicate, level, and time filters. ``unit`` is treated as a process filter
+    when ``process`` is not set.
     """
     platform = await detect_platform(host)
 
@@ -212,8 +240,10 @@ async def get_journal_logs(
             host=host,
             time_flag=time_flag,
             time_value=time_value,
-            process=unit or None,
-            level=_PRIORITY_TO_MACOS_LEVEL.get(priority.strip().lower()) if priority else None,
+            process=process or unit or None,
+            subsystem=subsystem or None,
+            predicate=predicate or None,
+            level=level or (_PRIORITY_TO_MACOS_LEVEL.get(priority.strip().lower()) if priority else None),
         )
     else:
         returncode, stdout, stderr = await _get_journal_logs(
