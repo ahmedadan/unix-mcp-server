@@ -117,7 +117,9 @@ class TestWrapScript:
         cmd = _wrap_script(SCRIPT_TYPE_PYTHON, "print('hi')")
         assert cmd[0] == "bash"
         assert cmd[1] == "-c"
-        assert "python -c" in cmd[2]
+        assert "INTERPRETER=python" in cmd[2]
+        assert 'exec "$INTERPRETER" -c "$SCRIPT"' in cmd[2]
+        assert "python3" in cmd[2]
         assert shlex.quote("print('hi')") in cmd[2]
 
     def test_bash_includes_strict_preamble_in_quoted_payload(self) -> None:

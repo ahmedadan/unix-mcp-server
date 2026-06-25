@@ -178,10 +178,14 @@ SYSTEMD_RUN_COMMAND = "/usr/bin/sudo /usr/bin/systemd-run {args}"
 WRAPPER_TEMPLATE = """\
 set -euo pipefail
 SCRIPT={script}
+INTERPRETER={script_type}
+if [ "$INTERPRETER" = "python" ] && ! command -v python >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+  INTERPRETER=python3
+fi
 if command -v sudo >/dev/null 2>&1 && command -v systemd-run >/dev/null 2>&1 && sudo -l whoami >/dev/null 2>&1; then
-  exec {systemd_run_command} {script_type} -c "$SCRIPT"
+  exec {systemd_run_command} "$INTERPRETER" -c "$SCRIPT"
 else
-  exec {script_type} -c "$SCRIPT"
+  exec "$INTERPRETER" -c "$SCRIPT"
 fi
 """
 
