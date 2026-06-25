@@ -26,13 +26,13 @@ MODULE_CATEGORIES: dict[str, tuple[int, str, str, str]] = {
         0,
         "System Information",
         "system-information",
-        "Tools for retrieving system, CPU, memory, disk, and hardware information.",
+        "Tools for retrieving system, CPU, memory, disk, hardware, and macOS-specific diagnostic information.",
     ),
     "linux_mcp_server.tools.services": (
         1,
         "Services",
         "services",
-        "Tools for inspecting systemd services.",
+        "Tools for inspecting systemd services on Linux and launchd jobs on macOS.",
     ),
     "linux_mcp_server.tools.processes": (
         2,
@@ -44,7 +44,7 @@ MODULE_CATEGORIES: dict[str, tuple[int, str, str, str]] = {
         3,
         "Logs",
         "logs",
-        "Tools for reading systemd journal logs and log files.",
+        "Tools for reading systemd journal logs on Linux, unified logs on macOS, and log files.",
     ),
     "linux_mcp_server.tools.network": (
         4,

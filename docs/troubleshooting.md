@@ -189,11 +189,15 @@ See [SSH Configuration](ssh.md#managing-host-keys) for more details on host key 
 
 **Cause:** System doesn't use systemd.
 
-**Solution:** The Linux MCP Server requires systemd on the target system for service-related tools. The main use case is modern RHEL-family distributions (RHEL 9+, Fedora, CentOS Stream).
+**Solution:** On Linux targets, service-related tools require systemd. The main Linux use case is modern RHEL-family distributions (RHEL 9+, Fedora, CentOS Stream). macOS targets use launchd instead.
 
-### macOS / Windows: Tools not working locally
+### Windows: Tools not working locally
 
-Local execution (without the `host` parameter) is only supported on Linux. On macOS and Windows, use the MCP server to manage remote Linux systems via SSH by specifying a `host` parameter.
+Local execution (without the `host` parameter) is supported on Linux and macOS. On Windows, use the MCP server to manage remote Linux or macOS systems via SSH by specifying a `host` parameter.
+
+### macOS: Service or log results look different than Linux
+
+macOS targets use launchd instead of systemd and the unified logging system instead of journald. Use launchd labels such as `com.apple.Finder` for service status; service logs are resolved to the executable process name when possible. For general macOS logs, `get_journal_logs` supports macOS filters such as `process`, `subsystem`, `predicate`, and `level`.
 
 ---
 

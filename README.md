@@ -7,7 +7,7 @@
 
 # Linux MCP Server
 
-A Model Context Protocol (MCP) server for read-only Linux system administration, diagnostics, and troubleshooting on RHEL-based systems.
+A Model Context Protocol (MCP) server for read-only Linux and macOS system administration, diagnostics, and troubleshooting.
 
 
 ## Features
@@ -15,9 +15,9 @@ A Model Context Protocol (MCP) server for read-only Linux system administration,
 - **Read-Only Operations**: All tools are strictly read-only for safe diagnostics
 - **Remote SSH Execution**: Execute commands on remote systems via SSH with key-based authentication
 - **Multi-Host Management**: Connect to different remote hosts in the same session
-- **Comprehensive Diagnostics**: System info, services, processes, logs, network, and storage
+- **Comprehensive Diagnostics**: System info, services, processes, logs, network, storage, and macOS-specific power/security diagnostics
 - **Configurable Log Access**: Control which log files can be accessed via environment variables
-- **RHEL/systemd Focused**: Optimized for Red Hat Enterprise Linux systems
+- **Native Platform Support**: Uses systemd/journald on Linux and launchd/unified logging on macOS
 
 
 ## Installation and Usage
@@ -25,10 +25,10 @@ A Model Context Protocol (MCP) server for read-only Linux system administration,
 For detailed instructions on setting up and using the Linux MCP Server, please refer to our official documentation:
 
 - **[Installation Guide]**: Detailed steps for `pip`, `uv`, and container-based deployments.
-- **[Usage Guide]**: Information on running the server, configuring LLM clients, and troubleshooting.
-- **[Cheatsheet]**: A reference for what prompts to use to invoke various tools.
+- **[Client Configuration]**: MCP client setup examples.
+- **[Troubleshooting]**: Solutions for common issues.
 
 
 [Installation Guide]: https://rhel-lightspeed.github.io/linux-mcp-server/install/
-[Usage Guide]: https://rhel-lightspeed.github.io/linux-mcp-server/usage/
-[Cheatsheet]: https://rhel-lightspeed.github.io/linux-mcp-server/cheatsheet/
+[Client Configuration]: https://rhel-lightspeed.github.io/linux-mcp-server/clients/
+[Troubleshooting]: https://rhel-lightspeed.github.io/linux-mcp-server/troubleshooting/

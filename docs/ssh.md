@@ -1,6 +1,6 @@
 # SSH Configuration
 
-The Linux MCP Server uses SSH to execute commands on remote Linux systems. This page covers how to set up and manage SSH connections.
+The Linux MCP Server uses SSH to execute commands on remote Linux and macOS systems. This page covers how to set up and manage SSH connections.
 
 ## Setup
 

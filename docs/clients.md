@@ -455,7 +455,7 @@ The Goose desktop app provides a wizard for adding extensions:
     | **Type** | `Standard IO` |
     | **ID** | `linux-tools` |
     | **Name** | `linux-tools` |
-    | **Description** | `Linux system diagnostics` |
+    | **Description** | `Linux and macOS system diagnostics` |
     | **Command** | `/home/YOUR_USER/.local/bin/linux-mcp-server` |
     | **Arguments** | *(leave empty)* |
     | **Environment Variables** | `LINUX_MCP_USER=your-ssh-username` |

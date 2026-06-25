@@ -4,7 +4,7 @@
 [![Coverage](https://codecov.io/gh/rhel-lightspeed/linux-mcp-server/graph/badge.svg?token=TtUkG1y0rx)](https://codecov.io/gh/rhel-lightspeed/linux-mcp-server)
 [![PyPI](https://img.shields.io/pypi/v/linux-mcp-server?label=PyPI)](https://pypi.org/project/linux-mcp-server)
 
-A Model Context Protocol (MCP) server for read-only Linux system administration, diagnostics, and troubleshooting on Linux systems.
+A Model Context Protocol (MCP) server for read-only Linux and macOS system administration, diagnostics, and troubleshooting.
 
 ## Quick Start
 
@@ -33,7 +33,7 @@ A Model Context Protocol (MCP) server for read-only Linux system administration,
     }
     ```
 
-1. Start diagnosing Linux systems!
+1. Start diagnosing Linux and macOS systems!
 
 For other installation methods, see the [Installation Guide](install.md).
 
@@ -66,8 +66,8 @@ flowchart TB
 
 - **Multi-Host Management**: Connect to your home lab, cloud VMs, or an entire data center in a single session. Seamlessly switch between hosts without reconfiguring.
 
-- **Comprehensive Diagnostics**: Get the full picture -- system info, services, processes, logs, network connections, and storage -- all through natural language queries. Ask "why is my system slow?" instead of memorizing `ps`, `journalctl`, and `ss` flags.
+- **Comprehensive Diagnostics**: Get the full picture -- system info, services, processes, logs, network connections, and storage -- all through natural language queries. macOS targets use launchd, unified logging, diskutil, pmset, and other native read-only utilities.
 
 - **Configurable Log Access**: Control exactly which log files can be accessed via environment variables. Enterprise teams can enforce security policies while still enabling effective troubleshooting.
 
-- **RHEL/systemd Focused**: Built for Red Hat Enterprise Linux, Fedora, CentOS Stream, and other systemd-based distributions. Whether you're managing a personal Fedora workstation or a fleet of RHEL servers, this tool speaks your system's language.
+- **Native platform support**: Built for RHEL-family/systemd Linux systems and macOS targets. Whether you're managing a Fedora workstation, RHEL servers, or macOS developer machines, this tool speaks the target system's native language.

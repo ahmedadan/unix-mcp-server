@@ -3,9 +3,9 @@
 Get the Linux MCP Server running quickly with your favorite MCP client.
 
 !!! note "Architecture Requirement"
-    This setup requires a **Control System**, where the MCP server and AI assistant run, and a **Target System** - the Linux system you wish to troubleshoot, which can be the same system or a remote host accessed via SSH.
+    This setup requires a **Control System**, where the MCP server and AI assistant run, and a **Target System** - the Linux or macOS system you wish to troubleshoot, which can be the same system or a remote host accessed via SSH.
 
-    Local execution (without SSH) is only supported on Linux.
+    Local execution (without SSH) is supported on Linux and macOS. Windows control systems should use SSH targets.
 
 ---
 
