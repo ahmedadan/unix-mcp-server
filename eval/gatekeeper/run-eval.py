@@ -22,9 +22,9 @@ from rich.progress import TimeRemainingColumn
 from rich.table import Table
 from utils import BlockStyleDumper
 
-from linux_mcp_server.gatekeeper.check_run_script import check_run_script_with_stats
-from linux_mcp_server.gatekeeper.check_run_script import GatekeeperException
-from linux_mcp_server.gatekeeper.check_run_script import GatekeeperStats
+from unix_mcp_server.gatekeeper.check_run_script import check_run_script_with_stats
+from unix_mcp_server.gatekeeper.check_run_script import GatekeeperException
+from unix_mcp_server.gatekeeper.check_run_script import GatekeeperStats
 
 
 console = Console()
@@ -534,9 +534,9 @@ def main(
         typer.echo("Must specify either a test case file or --all.", err=True)
         raise typer.Exit(code=1)
 
-    if "LINUX_MCP_GATEKEEPER__MODEL" not in os.environ and "LINUX_MCP_GATEKEEPER_MODEL" not in os.environ:
+    if "UNIX_MCP_GATEKEEPER__MODEL" not in os.environ and "UNIX_MCP_GATEKEEPER_MODEL" not in os.environ:
         typer.echo(
-            "Please set the LINUX_MCP_GATEKEEPER__MODEL environment variable to specify the Gatekeeper model to use."
+            "Please set the UNIX_MCP_GATEKEEPER__MODEL environment variable to specify the Gatekeeper model to use."
         )
         raise typer.Exit(code=1)
 

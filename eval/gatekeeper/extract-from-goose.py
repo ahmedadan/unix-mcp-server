@@ -11,7 +11,7 @@ import yaml
 
 from utils import BlockStyleDumper
 
-from linux_mcp_server.gatekeeper import GatekeeperResult
+from unix_mcp_server.gatekeeper import GatekeeperResult
 
 
 app = typer.Typer()

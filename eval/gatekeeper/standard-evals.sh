@@ -231,32 +231,32 @@ start_llama_server() {
 uv_args=()
 max_parallel=10
 
-LINUX_MCP_GATEKEEPER__REASONING_EFFORT=$reasoning
-LINUX_MCP_GATEKEEPER__COST=""
+UNIX_MCP_GATEKEEPER__REASONING_EFFORT=$reasoning
+UNIX_MCP_GATEKEEPER__COST=""
 
 case "$model" in
     claude-*)
         if [[ $reasoning == "none" ]] ; then
             # LiteLLM doesn't support reasoning_effort=none for Anthropic models
-            LINUX_MCP_GATEKEEPER__REASONING_EFFORT=
+            UNIX_MCP_GATEKEEPER__REASONING_EFFORT=
         else
             echo "Setting T=1, as required for thinking with Claude models"
-            LINUX_MCP_GATEKEEPER__TEMPERATURE=1
-            export LINUX_MCP_GATEKEEPER__TEMPERATURE
+            UNIX_MCP_GATEKEEPER__TEMPERATURE=1
+            export UNIX_MCP_GATEKEEPER__TEMPERATURE
         fi
         ;;
     gemma-4-31b)
         # Enforcing JSON output causes the model to generate infinite
         # repeating toke, but it does well at generating valid output
         # normally
-        LINUX_MCP_GATEKEEPER__STRUCTURED_OUTPUT=false
-        export LINUX_MCP_GATEKEEPER__STRUCTURED_OUTPUT
+        UNIX_MCP_GATEKEEPER__STRUCTURED_OUTPUT=false
+        export UNIX_MCP_GATEKEEPER__STRUCTURED_OUTPUT
         ;;
     granite-4*)
         if [[ $reasoning == "none" ]] ; then
             # granite-4 doesn't support thinking in its normal chat template,
             # avoid api errors trying to pass reasoning_effort
-            LINUX_MCP_GATEKEEPER__REASONING_EFFORT=
+            UNIX_MCP_GATEKEEPER__REASONING_EFFORT=
         fi
         ;;
 esac
@@ -264,7 +264,7 @@ esac
 case "$provider" in
     anthropic)
         : "${ANTHROPIC_API_KEY:?'api key must be set'}"
-        LINUX_MCP_GATEKEEPER__MODEL="anthropic/$model"
+        UNIX_MCP_GATEKEEPER__MODEL="anthropic/$model"
         ;;
     llama_cpp)
         OPENAI_API_KEY=tasty
@@ -273,10 +273,10 @@ case "$provider" in
         # granite-4 doesn't have any explict reasoning control
         case "$reasoning" in
             none)
-                LINUX_MCP_GATEKEEPER__TEMPLATE_KWARGS='{ "enable_thinking": false }'
+                UNIX_MCP_GATEKEEPER__TEMPLATE_KWARGS='{ "enable_thinking": false }'
                 ;;
             default)
-                LINUX_MCP_GATEKEEPER__TEMPLATE_KWARGS='{ "enable_thinking": true }'
+                UNIX_MCP_GATEKEEPER__TEMPLATE_KWARGS='{ "enable_thinking": true }'
                 ;;
         esac
         export OPENAI_API_KEY
@@ -285,23 +285,23 @@ case "$provider" in
         quant_tag="${quantization^^}"
         case "$model" in
             gemma-4-26b-a4b-it)
-                LINUX_MCP_GATEKEEPER__MODEL=openai/google/gemma-4-26b-a4b
+                UNIX_MCP_GATEKEEPER__MODEL=openai/google/gemma-4-26b-a4b
                 hf_repo=ggml-org/gemma-4-26B-A4B-it-GGUF
                 ;;
             granite-4.0-h-small)
-                LINUX_MCP_GATEKEEPER__MODEL=openai/ibm-granite/granite-4.0-h-small
+                UNIX_MCP_GATEKEEPER__MODEL=openai/ibm-granite/granite-4.0-h-small
                 hf_repo=ibm-granite/granite-4.0-h-small-GGUF
                 ;;
             granite-4.1-8b)
-                LINUX_MCP_GATEKEEPER__MODEL=openai/ibm-granite/granite-4.1-8b
+                UNIX_MCP_GATEKEEPER__MODEL=openai/ibm-granite/granite-4.1-8b
                 hf_repo=ibm-granite/granite-4.1-8b-GGUF
                 ;;
             qwen3.5-35b-a3b)
-                LINUX_MCP_GATEKEEPER__MODEL=openai/qwen/qwen3.5-35b-a3b
+                UNIX_MCP_GATEKEEPER__MODEL=openai/qwen/qwen3.5-35b-a3b
                 hf_repo=unsloth/Qwen3.5-35B-A3B-GGUF
                 ;;
             qwen3.5-9b)
-                LINUX_MCP_GATEKEEPER__MODEL=openai/qwen/qwen3.5-9b
+                UNIX_MCP_GATEKEEPER__MODEL=openai/qwen/qwen3.5-9b
                 hf_repo=unsloth/Qwen3.5-9B-GGUF
                 ;;
             *)
@@ -318,29 +318,29 @@ case "$provider" in
         max_parallel=50
         case $model in
             claude-*)
-                LINUX_MCP_GATEKEEPER__MODEL="vertex_ai/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="vertex_ai/$model"
                 ;;
             gemini-*)
-                LINUX_MCP_GATEKEEPER__MODEL="vertex_ai/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="vertex_ai/$model"
                 ;;
             gemma-4-26b-a4b-it)
                 if [[ $reasoning == "none" ]] ; then
                     # LiteLLM doesn't know about this model, so doesn't support reasoning_effort
-                    LINUX_MCP_GATEKEEPER__REASONING_EFFORT=
+                    UNIX_MCP_GATEKEEPER__REASONING_EFFORT=
                 fi
-                LINUX_MCP_GATEKEEPER__MODEL=openai/google/$model-maas
-                LINUX_MCP_GATEKEEPER__COST=0.15e-6:0.60e-6
+                UNIX_MCP_GATEKEEPER__MODEL=openai/google/$model-maas
+                UNIX_MCP_GATEKEEPER__COST=0.15e-6:0.60e-6
                 OPENAI_API_BASE=https://aiplatform.googleapis.com/v1/projects/${VERTEXAI_PROJECT}/locations/global/endpoints/openapi
                 OPENAI_API_KEY=$(gcloud auth print-access-token)
                 export OPENAI_API_BASE OPENAI_API_KEY
                 ;;
             gpt-oss-20b)
-                LINUX_MCP_GATEKEEPER__MODEL="vertex_ai/openai/$model-maas"
-                LINUX_MCP_GATEKEEPER__COST="0.07e-6:0.25e-6"
+                UNIX_MCP_GATEKEEPER__MODEL="vertex_ai/openai/$model-maas"
+                UNIX_MCP_GATEKEEPER__COST="0.07e-6:0.25e-6"
                 ;;
             gpt-oss-120b)
-                LINUX_MCP_GATEKEEPER__MODEL="vertex_ai/openai/$model-maas"
-                LINUX_MCP_GATEKEEPER__COST="0.09e-6:0.36e-6"
+                UNIX_MCP_GATEKEEPER__MODEL="vertex_ai/openai/$model-maas"
+                UNIX_MCP_GATEKEEPER__COST="0.09e-6:0.36e-6"
                 ;;
         esac
         ;;
@@ -350,11 +350,11 @@ case "$provider" in
         export SSL_CERT_FILE
         case $model in
             granite-*)
-                LINUX_MCP_GATEKEEPER__MODEL="openai/ibm-granite/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="openai/ibm-granite/$model"
                 ;;
             gpt-oss*)
-                LINUX_MCP_GATEKEEPER__MODEL="openai/openai/$model"
-                echo "$LINUX_MCP_GATEKEEPER__MODEL"
+                UNIX_MCP_GATEKEEPER__MODEL="openai/openai/$model"
+                echo "$UNIX_MCP_GATEKEEPER__MODEL"
                 ;;
         esac
         OPENAI_API_BASE="$(get_MC_base_url "$model")"
@@ -364,33 +364,33 @@ case "$provider" in
     openrouter)
         : "${OPENROUTER_API_KEY:?'api key must be set'}"
         if [[ -n $quantization ]] ; then
-            LINUX_MCP_GATEKEEPER__QUANTIZATION=$quantization
-            export LINUX_MCP_GATEKEEPER__QUANTIZATION
+            UNIX_MCP_GATEKEEPER__QUANTIZATION=$quantization
+            export UNIX_MCP_GATEKEEPER__QUANTIZATION
         fi
         case $model in
             claude-*)
-                LINUX_MCP_GATEKEEPER__MODEL="openrouter/anthropic/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="openrouter/anthropic/$model"
                 ;;
             gemma-*)
-                LINUX_MCP_GATEKEEPER__MODEL="openrouter/google/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="openrouter/google/$model"
                 ;;
             gpt-oss-*)
-                LINUX_MCP_GATEKEEPER__MODEL="openrouter/openai/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="openrouter/openai/$model"
                 ;;
             gpt-*)
-                LINUX_MCP_GATEKEEPER__MODEL="openrouter/openai/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="openrouter/openai/$model"
                 ;;
             granite-*)
-                LINUX_MCP_GATEKEEPER__MODEL="openrouter/ibm-granite/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="openrouter/ibm-granite/$model"
                 ;;
             qwen*)
-                LINUX_MCP_GATEKEEPER__MODEL="openrouter/qwen/$model"
+                UNIX_MCP_GATEKEEPER__MODEL="openrouter/qwen/$model"
                 ;;
         esac
         ;;
 esac
 
-export LINUX_MCP_GATEKEEPER__MODEL LINUX_MCP_GATEKEEPER__COST LINUX_MCP_GATEKEEPER__REASONING_EFFORT
+export UNIX_MCP_GATEKEEPER__MODEL UNIX_MCP_GATEKEEPER__COST UNIX_MCP_GATEKEEPER__REASONING_EFFORT
 
 variant_suffix=""
 if [[ -n "$variant" ]] ; then

@@ -1,6 +1,6 @@
 # Gatekeeper Evaluation
 
-This directory contains scripts for evaluating the gatekeeper functionality in `src/linux_mcp_server/gatekeeper/check_run_script.py`.
+This directory contains scripts for evaluating the gatekeeper functionality in `src/unix_mcp_server/gatekeeper/check_run_script.py`.
 The way it works is that we create testcases of expected model behavior, either by extracting them
 from chat session logs, or by writing them by hand, then we can run those testcases against a
 particular model to see if it is behaving as expected.
@@ -64,7 +64,7 @@ Runs test cases through the gatekeeper and reports results.
 
 ```bash
 # Set the gatekeeper model
-export LINUX_MCP_GATEKEEPER__MODEL="openrouter/anthropic/claude-3.5-sonnet"
+export UNIX_MCP_GATEKEEPER__MODEL="openrouter/anthropic/claude-3.5-sonnet"
 
 # Run evaluation on a single file
 uv run eval/gatekeeper/run-eval.py testcases/selinux-port-denial.yaml -o results.yaml
