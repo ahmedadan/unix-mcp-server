@@ -1,6 +1,6 @@
-# Linux MCP Server
+# Unix MCP Server
 
-Read-only MCP server for Linux system diagnostics.
+Read-only MCP server for Unix-like system diagnostics.
 
 ## Commands
 
@@ -14,9 +14,9 @@ make verify                  # All checks (required before commit)
 
 ## Project Layout
 
-- `src/linux_mcp_server/tools/` - MCP tools (logs, network, processes, services, storage, system_info)
-- `src/linux_mcp_server/commands.py` - Command definitions
-- `src/linux_mcp_server/formatters.py` / `parsers.py` - Output formatting and parsing
+- `src/unix_mcp_server/tools/` - MCP tools (logs, network, processes, services, storage, system_info)
+- `src/unix_mcp_server/commands.py` - Command definitions
+- `src/unix_mcp_server/formatters.py` / `parsers.py` - Output formatting and parsing
 - `tests/` - Mirrors src structure
 
 ## Rules
@@ -36,11 +36,11 @@ make verify                  # All checks (required before commit)
 
 ## Adding Tools
 
-1. Create tool in `src/linux_mcp_server/tools/` using `@mcp.tool()`, `@log_tool_call`, `@disallow_local_execution_in_containers` decorators
+1. Create tool in `src/unix_mcp_server/tools/` using `@mcp.tool()`, `@log_tool_call`, `@disallow_local_execution_in_containers` decorators
 2. Register command in `commands.py`
 3. Write tests in `tests/tools/`
 
-See `src/linux_mcp_server/tools/processes.py` for reference.
+See `src/unix_mcp_server/tools/processes.py` for reference.
 
 ## Commits & PRs
 

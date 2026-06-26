@@ -1,13 +1,15 @@
-<!-- mcp-name: io.github.rhel-lightspeed/linux-mcp-server -->
-[![CI](https://github.com/rhel-lightspeed/linux-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/rhel-lightspeed/linux-mcp-server/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/rhel-lightspeed/linux-mcp-server/graph/badge.svg?token=TtUkG1y0rx)](https://codecov.io/gh/rhel-lightspeed/linux-mcp-server)
-[![PyPI](https://img.shields.io/pypi/v/linux-mcp-server?label=PyPI)](https://pypi.org/project/linux-mcp-server)
-[![Docs](https://img.shields.io/badge/Docs-Linux%20MCP%20Server-red)](https://rhel-lightspeed.github.io/linux-mcp-server/)
+<!-- mcp-name: io.github.rhel-lightspeed/unix-mcp-server -->
+[![CI](https://github.com/rhel-lightspeed/unix-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/rhel-lightspeed/unix-mcp-server/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/rhel-lightspeed/unix-mcp-server/graph/badge.svg?token=TtUkG1y0rx)](https://codecov.io/gh/rhel-lightspeed/unix-mcp-server)
+[![PyPI](https://img.shields.io/pypi/v/unix-mcp-server?label=PyPI)](https://pypi.org/project/unix-mcp-server)
+[![Docs](https://img.shields.io/badge/Docs-Unix%20MCP%20Server-red)](https://rhel-lightspeed.github.io/unix-mcp-server/)
 
 
-# Linux MCP Server
+# Unix MCP Server
 
-A Model Context Protocol (MCP) server for read-only Linux and macOS system administration, diagnostics, and troubleshooting.
+A Model Context Protocol (MCP) server for read-only Unix-like system administration, diagnostics, and troubleshooting.
+
+This project is a fork of the [RHEL Lightspeed Linux MCP Server](https://github.com/rhel-lightspeed/linux-mcp-server), extended with macOS diagnostics and native macOS tooling support.
 
 
 ## Features
@@ -22,13 +24,13 @@ A Model Context Protocol (MCP) server for read-only Linux and macOS system admin
 
 ## Installation and Usage
 
-For detailed instructions on setting up and using the Linux MCP Server, please refer to our official documentation:
+For detailed instructions on setting up and using the Unix MCP Server, please refer to our official documentation:
 
 - **[Installation Guide]**: Detailed steps for `pip`, `uv`, and container-based deployments.
 - **[Client Configuration]**: MCP client setup examples.
 - **[Troubleshooting]**: Solutions for common issues.
 
 
-[Installation Guide]: https://rhel-lightspeed.github.io/linux-mcp-server/install/
-[Client Configuration]: https://rhel-lightspeed.github.io/linux-mcp-server/clients/
-[Troubleshooting]: https://rhel-lightspeed.github.io/linux-mcp-server/troubleshooting/
+[Installation Guide]: https://rhel-lightspeed.github.io/unix-mcp-server/install/
+[Client Configuration]: https://rhel-lightspeed.github.io/unix-mcp-server/clients/
+[Troubleshooting]: https://rhel-lightspeed.github.io/unix-mcp-server/troubleshooting/
