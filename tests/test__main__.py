@@ -1,6 +1,6 @@
 import pytest
 
-from linux_mcp_server.__main__ import cli
+from unix_mcp_server.__main__ import cli
 
 
 def test_cli():
@@ -9,6 +9,6 @@ def test_cli():
 
 
 def test_cli_keyboard_interrupt(mocker):
-    mocker.patch("linux_mcp_server.__main__.main", side_effect=KeyboardInterrupt)
+    mocker.patch("unix_mcp_server.__main__.main", side_effect=KeyboardInterrupt)
     with pytest.raises(SystemExit):
         cli()

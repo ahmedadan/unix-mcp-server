@@ -53,5 +53,5 @@ include:
       - if: '($WORKFLOW == null || $WORKFLOW == "") && ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push")'
         changes:
           - "eval/gatekeeper/**/*"
-          - "src/linux_mcp_server/gatekeeper/**/*"
+          - "src/unix_mcp_server/gatekeeper/**/*"
 

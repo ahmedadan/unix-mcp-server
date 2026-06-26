@@ -1,19 +1,19 @@
 """Tests for macOS-specific output parsers."""
 
-from linux_mcp_server.parsers import enrich_block_device_with_info
-from linux_mcp_server.parsers import parse_df_posix
-from linux_mcp_server.parsers import parse_diskutil_plist
-from linux_mcp_server.parsers import parse_ifconfig
-from linux_mcp_server.parsers import parse_kern_boottime
-from linux_mcp_server.parsers import parse_lsof_listening
-from linux_mcp_server.parsers import parse_macos_cpu_info
-from linux_mcp_server.parsers import parse_macos_memory_info
-from linux_mcp_server.parsers import parse_macos_system_info
-from linux_mcp_server.parsers import parse_netstat_ibn
-from linux_mcp_server.parsers import parse_sw_vers
-from linux_mcp_server.parsers import parse_swapusage
-from linux_mcp_server.parsers import parse_sysctl_loadavg
-from linux_mcp_server.parsers import parse_vm_stat
+from unix_mcp_server.parsers import enrich_block_device_with_info
+from unix_mcp_server.parsers import parse_df_posix
+from unix_mcp_server.parsers import parse_diskutil_plist
+from unix_mcp_server.parsers import parse_ifconfig
+from unix_mcp_server.parsers import parse_kern_boottime
+from unix_mcp_server.parsers import parse_lsof_listening
+from unix_mcp_server.parsers import parse_macos_cpu_info
+from unix_mcp_server.parsers import parse_macos_memory_info
+from unix_mcp_server.parsers import parse_macos_system_info
+from unix_mcp_server.parsers import parse_netstat_ibn
+from unix_mcp_server.parsers import parse_sw_vers
+from unix_mcp_server.parsers import parse_swapusage
+from unix_mcp_server.parsers import parse_sysctl_loadavg
+from unix_mcp_server.parsers import parse_vm_stat
 
 
 def test_parse_sw_vers():
@@ -186,7 +186,7 @@ def test_parse_diskutil_plist_distinguishes_physical_from_apfs_container():
 
 def test_enrich_block_device_with_info_sets_internal_and_model():
     """`diskutil info -plist <disk>` fills in the Internal flag and MediaName."""
-    from linux_mcp_server.models import BlockDevice
+    from unix_mcp_server.models import BlockDevice
 
     device = BlockDevice(name="disk6", size="2.0T", type="disk")
     info_plist = b"""<?xml version="1.0" encoding="UTF-8"?>

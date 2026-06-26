@@ -2,9 +2,9 @@
 
 import pytest
 
-from linux_mcp_server.commands import get_command
-from linux_mcp_server.commands import get_command_group
-from linux_mcp_server.commands import substitute_command_args
+from unix_mcp_server.commands import get_command
+from unix_mcp_server.commands import get_command_group
+from unix_mcp_server.commands import substitute_command_args
 
 
 class TestSubstituteCommandArgs:

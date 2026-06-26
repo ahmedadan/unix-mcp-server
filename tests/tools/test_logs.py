@@ -10,7 +10,7 @@ def mock_allowed_log_paths(mocker):
     """Fixture factory to set CONFIG.allowed_log_paths for read_log_file tests."""
 
     def _set_paths(paths=""):
-        mock_config = mocker.patch("linux_mcp_server.tools.logs.CONFIG")
+        mock_config = mocker.patch("unix_mcp_server.tools.logs.CONFIG")
         mock_config.allowed_log_paths = paths
         return mock_config
 
@@ -130,7 +130,7 @@ class TestGetJournalLogs:
     )
     async def test_get_journal_logs_journalctl_not_found(self, mcp_client, mocker, side_effect):
         """Test get_journal_logs failure."""
-        mock_execute_with_fallback = mocker.patch("linux_mcp_server.commands.execute_with_fallback", autospec=True)
+        mock_execute_with_fallback = mocker.patch("unix_mcp_server.commands.execute_with_fallback", autospec=True)
         mock_execute_with_fallback.side_effect = side_effect
 
         with pytest.raises(ToolError, match=side_effect.args[0]):

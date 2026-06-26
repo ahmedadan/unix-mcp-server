@@ -1,4 +1,4 @@
-"""Unit tests for linux_mcp_server.config module"""
+"""Unit tests for unix_mcp_server.config module"""
 
 import logging
 
@@ -9,7 +9,7 @@ import pytest
 from pydantic import SecretStr
 from pydantic import ValidationError
 
-from linux_mcp_server.config import Config
+from unix_mcp_server.config import Config
 
 
 class TestConfig:
@@ -41,72 +41,72 @@ class TestConfig:
         assert config.search_for_ssh_key is True
 
     def test_env_var_override_log_level(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_LOG_LEVEL environment variable overrides default"""
-        monkeypatch.setenv("LINUX_MCP_LOG_LEVEL", "WARNING")
+        """Test that UNIX_MCP_LOG_LEVEL environment variable overrides default"""
+        monkeypatch.setenv("UNIX_MCP_LOG_LEVEL", "WARNING")
 
         config = Config()
 
         assert config.log_level == "WARNING"
 
     def test_env_var_override_log_dir(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_LOG_DIR environment variable works"""
-        monkeypatch.setenv("LINUX_MCP_LOG_DIR", "/custom/log/dir")
+        """Test that UNIX_MCP_LOG_DIR environment variable works"""
+        monkeypatch.setenv("UNIX_MCP_LOG_DIR", "/custom/log/dir")
 
         config = Config()
 
         assert config.log_dir == Path("/custom/log/dir")
 
     def test_env_var_override_log_retention_days(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_LOG_RETENTION_DAYS environment variable works"""
-        monkeypatch.setenv("LINUX_MCP_LOG_RETENTION_DAYS", "45")
+        """Test that UNIX_MCP_LOG_RETENTION_DAYS environment variable works"""
+        monkeypatch.setenv("UNIX_MCP_LOG_RETENTION_DAYS", "45")
 
         config = Config()
 
         assert config.log_retention_days == 45
 
     def test_env_var_override_user(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_USER environment variable overrides getpass.getuser()"""
-        monkeypatch.setenv("LINUX_MCP_USER", "envuser")
+        """Test that UNIX_MCP_USER environment variable overrides getpass.getuser()"""
+        monkeypatch.setenv("UNIX_MCP_USER", "envuser")
 
         config = Config()
 
         assert config.user == "envuser"
 
     def test_env_var_override_ssh_key_path(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_SSH_KEY_PATH environment variable works"""
-        monkeypatch.setenv("LINUX_MCP_SSH_KEY_PATH", "/home/user/.ssh/custom_key")
+        """Test that UNIX_MCP_SSH_KEY_PATH environment variable works"""
+        monkeypatch.setenv("UNIX_MCP_SSH_KEY_PATH", "/home/user/.ssh/custom_key")
 
         config = Config()
 
         assert config.ssh_key_path == Path("/home/user/.ssh/custom_key")
 
     def test_env_var_override_key_passphrase(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_KEY_PASSPHRASE environment variable works"""
-        monkeypatch.setenv("LINUX_MCP_KEY_PASSPHRASE", "my_secret_passphrase")
+        """Test that UNIX_MCP_KEY_PASSPHRASE environment variable works"""
+        monkeypatch.setenv("UNIX_MCP_KEY_PASSPHRASE", "my_secret_passphrase")
 
         config = Config()
 
         assert config.key_passphrase.get_secret_value() == "my_secret_passphrase"
 
     def test_env_var_override_search_for_ssh_key(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_SEARCH_FOR_SSH_KEY environment variable works"""
-        monkeypatch.setenv("LINUX_MCP_SEARCH_FOR_SSH_KEY", "true")
+        """Test that UNIX_MCP_SEARCH_FOR_SSH_KEY environment variable works"""
+        monkeypatch.setenv("UNIX_MCP_SEARCH_FOR_SSH_KEY", "true")
 
         config = Config()
 
         assert config.search_for_ssh_key is True
 
     def test_env_var_override_allowed_log_paths(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_ALLOWED_LOG_PATHS environment variable works"""
-        monkeypatch.setenv("LINUX_MCP_ALLOWED_LOG_PATHS", "/var/log:/tmp:/home/logs")
+        """Test that UNIX_MCP_ALLOWED_LOG_PATHS environment variable works"""
+        monkeypatch.setenv("UNIX_MCP_ALLOWED_LOG_PATHS", "/var/log:/tmp:/home/logs")
 
         config = Config()
 
         assert config.allowed_log_paths == "/var/log:/tmp:/home/logs"
 
     def test_env_var_override_max_file_read_bytes(self, mock_getuser, monkeypatch):
-        """Test that LINUX_MCP_MAX_FILE_READ_BYTES environment variable works"""
-        monkeypatch.setenv("LINUX_MCP_MAX_FILE_READ_BYTES", "524288")
+        """Test that UNIX_MCP_MAX_FILE_READ_BYTES environment variable works"""
+        monkeypatch.setenv("UNIX_MCP_MAX_FILE_READ_BYTES", "524288")
 
         config = Config()
 
@@ -114,7 +114,7 @@ class TestConfig:
 
     def test_env_ignore_empty(self, mock_getuser, monkeypatch):
         """Test that empty environment variables are ignored"""
-        monkeypatch.setenv("LINUX_MCP_LOG_LEVEL", "")
+        monkeypatch.setenv("UNIX_MCP_LOG_LEVEL", "")
 
         config = Config()
 
@@ -244,9 +244,9 @@ class TestConfigEdgeCases:
 
     def test_multiple_env_vars_together(self, mock_getuser, monkeypatch):
         """Test multiple environment variables set at once"""
-        monkeypatch.setenv("LINUX_MCP_LOG_LEVEL", "ERROR")
-        monkeypatch.setenv("LINUX_MCP_LOG_RETENTION_DAYS", "60")
-        monkeypatch.setenv("LINUX_MCP_SEARCH_FOR_SSH_KEY", "1")
+        monkeypatch.setenv("UNIX_MCP_LOG_LEVEL", "ERROR")
+        monkeypatch.setenv("UNIX_MCP_LOG_RETENTION_DAYS", "60")
+        monkeypatch.setenv("UNIX_MCP_SEARCH_FOR_SSH_KEY", "1")
 
         config = Config()
 
@@ -262,27 +262,27 @@ class TestConfigEdgeCases:
         assert hasattr(config, "model_config")
         # Enforce that we have the prefix to maintain compatibility.
         # Ignoring the error here is fine, as this will always exist for the config class.
-        assert config.model_config["env_prefix"] == "LINUX_MCP_"  # pyright: ignore[reportTypedDictNotRequiredAccess]
+        assert config.model_config["env_prefix"] == "UNIX_MCP_"  # pyright: ignore[reportTypedDictNotRequiredAccess]
 
 
 class TestHandleDeprecatedAliases:
-    """Tests for the LINUX_MCP_GATEKEEPER_MODEL → LINUX_MCP_GATEKEEPER__MODEL deprecation."""
+    """Tests for the UNIX_MCP_GATEKEEPER_MODEL → UNIX_MCP_GATEKEEPER__MODEL deprecation."""
 
     def test_migrates_deprecated_env_var(self, mock_getuser, monkeypatch, caplog):
         """The old single-underscore env var is migrated to gatekeeper.model."""
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER_MODEL", "openai/gpt-4")
-        monkeypatch.delenv("LINUX_MCP_GATEKEEPER__MODEL", raising=False)
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER_MODEL", "openai/gpt-4")
+        monkeypatch.delenv("UNIX_MCP_GATEKEEPER__MODEL", raising=False)
 
-        with caplog.at_level(logging.WARNING, logger="linux_mcp_server.config"):
+        with caplog.at_level(logging.WARNING, logger="unix_mcp_server.config"):
             config = Config()
 
         assert config.gatekeeper.model == "openai/gpt-4"
-        assert "LINUX_MCP_GATEKEEPER_MODEL is deprecated" in caplog.text
+        assert "UNIX_MCP_GATEKEEPER_MODEL is deprecated" in caplog.text
 
     def test_new_env_var_takes_precedence(self, mock_getuser, monkeypatch):
         """When both old and new env vars are set, the new one wins."""
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER_MODEL", "old-model")
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER__MODEL", "new-model")
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER_MODEL", "old-model")
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER__MODEL", "new-model")
 
         config = Config()
 
@@ -290,8 +290,8 @@ class TestHandleDeprecatedAliases:
 
     def test_new_env_var_works_without_old(self, mock_getuser, monkeypatch):
         """The new double-underscore env var works on its own."""
-        monkeypatch.delenv("LINUX_MCP_GATEKEEPER_MODEL", raising=False)
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER__MODEL", "openai/gpt-4")
+        monkeypatch.delenv("UNIX_MCP_GATEKEEPER_MODEL", raising=False)
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER__MODEL", "openai/gpt-4")
 
         config = Config()
 
@@ -302,7 +302,7 @@ class TestGatekeeperConfig:
     def test_template_kwargs(self, mock_getuser, monkeypatch):
         """Test setting template_kwargs with a JSON object."""
         monkeypatch.setenv(
-            "LINUX_MCP_GATEKEEPER__TEMPLATE_KWARGS", '{ "enable_thinking": true, "reasoning_effort": "low" }'
+            "UNIX_MCP_GATEKEEPER__TEMPLATE_KWARGS", '{ "enable_thinking": true, "reasoning_effort": "low" }'
         )
 
         config = Config()
@@ -313,9 +313,9 @@ class TestGatekeeperConfig:
 
         # This ends up with strings, which is not what we want, so we'll just document
         # setting it as a JSON object
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER__TEMPLATE_KWARGS__ENABLE_THINKING", "true")
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER__TEMPLATE_KWARGS__REASONING_EFFORT", "low")
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER__TEMPLATE_KWARGS__UNSET", "")
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER__TEMPLATE_KWARGS__ENABLE_THINKING", "true")
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER__TEMPLATE_KWARGS__REASONING_EFFORT", "low")
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER__TEMPLATE_KWARGS__UNSET", "")
 
         config = Config()
         assert config.gatekeeper.template_kwargs == {"enable_thinking": "true", "reasoning_effort": "low"}
@@ -326,7 +326,7 @@ class TestGatekeeperConfig:
         assert config.gatekeeper.template_kwargs == {}
 
     def test_cost(self, monkeypatch):
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER__COST", "1e-6:4e-6")
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER__COST", "1e-6:4e-6")
         config = Config()
         assert config.gatekeeper.cost == (1e-6, 4e-6)
 
@@ -335,7 +335,7 @@ class TestGatekeeperConfig:
         ["not_a_float", "not_a_float:not_a_float", "1e-6"],
     )
     def test_invalid_cost(self, monkeypatch, value):
-        monkeypatch.setenv("LINUX_MCP_GATEKEEPER__COST", value)
+        monkeypatch.setenv("UNIX_MCP_GATEKEEPER__COST", value)
 
         with pytest.raises(ValidationError, match=r"Cost must be formatted as '<float>:<float>'"):
             Config()

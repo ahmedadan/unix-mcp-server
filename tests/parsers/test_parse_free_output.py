@@ -1,6 +1,6 @@
 import textwrap
 
-from linux_mcp_server.parsers import parse_free_output
+from unix_mcp_server.parsers import parse_free_output
 
 
 def test_parse_free_output_empty():

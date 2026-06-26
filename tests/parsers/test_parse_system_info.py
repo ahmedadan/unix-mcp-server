@@ -1,4 +1,4 @@
-from linux_mcp_server.parsers import parse_system_info
+from unix_mcp_server.parsers import parse_system_info
 
 
 def test_parse_system_info_empty():

@@ -1,7 +1,7 @@
 import pytest
 
-from linux_mcp_server.parsers import parse_directory_listing
-from linux_mcp_server.parsers import parse_file_listing
+from unix_mcp_server.parsers import parse_directory_listing
+from unix_mcp_server.parsers import parse_file_listing
 
 
 @pytest.mark.parametrize(

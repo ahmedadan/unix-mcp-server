@@ -77,12 +77,12 @@ class TestProcessesRemoteMocked:
 
     async def test_list_processes_uses_bsd_ps_on_macos(self, mcp_client, mock_execute_with_fallback, mocker):
         """On macOS, list_processes must use BSD-compatible ps flags (no GNU --sort)."""
-        from linux_mcp_server.utils.platform import Platform
+        from unix_mcp_server.utils.platform import Platform
 
         async def _detect_macos(host=None):
             return Platform.MACOS
 
-        mocker.patch("linux_mcp_server.tools.processes.detect_platform", side_effect=_detect_macos)
+        mocker.patch("unix_mcp_server.tools.processes.detect_platform", side_effect=_detect_macos)
 
         ps_output = (
             "USER               PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND\n"
@@ -120,7 +120,7 @@ nobody     100  1.5  2.0  50000 20000 ?        S    Dec11   5:00 /usr/bin/app"""
 
     async def test_list_processes_handles_command_exception(self, mcp_client, mocker):
         """Test that list_processes handles command excetions."""
-        mocker.patch("linux_mcp_server.tools.processes.get_command", side_effect=ValueError("Raised intentionally"))
+        mocker.patch("unix_mcp_server.tools.processes.get_command", side_effect=ValueError("Raised intentionally"))
 
         with pytest.raises(ToolError, match="Raised intentionally"):
             await mcp_client.call_tool("list_processes", arguments={"host": "remote.host"})
@@ -182,7 +182,7 @@ VmRSS:	    11892 kB"""
 
     async def test_get_process_info_command_exception(self, mcp_client, mocker):
         """Test that get_process_info handles command execptions."""
-        mocker.patch("linux_mcp_server.tools.processes.get_command", side_effect=ValueError("Raised intentionally"))
+        mocker.patch("unix_mcp_server.tools.processes.get_command", side_effect=ValueError("Raised intentionally"))
 
         with pytest.raises(ToolError, match="Raised intentionally"):
             await mcp_client.call_tool("get_process_info", arguments={"pid": 1, "host": "remote.host"})

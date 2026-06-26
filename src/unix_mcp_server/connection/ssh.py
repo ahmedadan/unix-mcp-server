@@ -19,17 +19,17 @@ from typing import Optional
 
 import asyncssh
 
-from linux_mcp_server.audit import Event
-from linux_mcp_server.audit import log_ssh_command
-from linux_mcp_server.audit import log_ssh_connect
-from linux_mcp_server.audit import Status
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.execution_context import get_execution_context
-from linux_mcp_server.utils.platform import Platform
-from linux_mcp_server.utils.types import Host
+from unix_mcp_server.audit import Event
+from unix_mcp_server.audit import log_ssh_command
+from unix_mcp_server.audit import log_ssh_connect
+from unix_mcp_server.audit import Status
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.execution_context import get_execution_context
+from unix_mcp_server.utils.platform import Platform
+from unix_mcp_server.utils.types import Host
 
 
-logger = logging.getLogger("linux-mcp-server")
+logger = logging.getLogger("unix-mcp-server")
 
 
 def discover_ssh_key() -> str | None:
@@ -37,7 +37,7 @@ def discover_ssh_key() -> str | None:
     Discover SSH private key for authentication.
 
     Checks in order:
-    1. LINUX_MCP_SSH_KEY_PATH environment variable
+    1. UNIX_MCP_SSH_KEY_PATH environment variable
     2. Default locations: ~/.ssh/id_ed25519, ~/.ssh/id_rsa, ~/.ssh/id_ecdsa
 
     Returns:
@@ -53,7 +53,7 @@ def discover_ssh_key() -> str | None:
             logger.info(f"Using SSH key from environment: {env_key}")
             return str(key_path)
         else:
-            logger.warning(f"SSH key specified in LINUX_MCP_SSH_KEY_PATH not found: {env_key}")
+            logger.warning(f"SSH key specified in UNIX_MCP_SSH_KEY_PATH not found: {env_key}")
             return None
 
     # Check default locations (prefer modern algorithms)
@@ -115,8 +115,8 @@ class SSHConnectionManager:
             Platform enum for the remote host.
         """
         # Import here to avoid circular imports
-        from linux_mcp_server.utils.platform import parse_uname_output
-        from linux_mcp_server.utils.platform import Platform
+        from unix_mcp_server.utils.platform import parse_uname_output
+        from unix_mcp_server.utils.platform import Platform
 
         if host in self._platform_cache:
             logger.debug(f"Using cached platform for {host}: {self._platform_cache[host]}")

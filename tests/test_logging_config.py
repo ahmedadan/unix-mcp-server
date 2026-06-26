@@ -4,9 +4,9 @@ import importlib
 import json
 import logging
 
-from linux_mcp_server.logging_config import JSONFormatter
-from linux_mcp_server.logging_config import setup_logging
-from linux_mcp_server.logging_config import StructuredFormatter
+from unix_mcp_server.logging_config import JSONFormatter
+from unix_mcp_server.logging_config import setup_logging
+from unix_mcp_server.logging_config import StructuredFormatter
 
 
 class TestSetupLogging:
@@ -14,7 +14,7 @@ class TestSetupLogging:
 
     def test_setup_creates_log_files(self, tmp_path, mocker):
         """Test that setup creates both text and JSON log files."""
-        mocker.patch("linux_mcp_server.logging_config.CONFIG.log_dir", tmp_path)
+        mocker.patch("unix_mcp_server.logging_config.CONFIG.log_dir", tmp_path)
 
         setup_logging()
 
@@ -32,22 +32,22 @@ class TestSetupLogging:
     def test_log_level_from_environment(self, tmp_path, monkeypatch):
         """Test that log level can be set from environment variable."""
         # Patch log_dir to avoid creating files in home directory during tests
-        monkeypatch.setenv("LINUX_MCP_LOG_LEVEL", "DEBUG")
-        monkeypatch.setenv("LINUX_MCP_LOG_RETENTION_DAYS", "10")
-        monkeypatch.setenv("LINUX_MCP_LOG_DIR", str(tmp_path))
+        monkeypatch.setenv("UNIX_MCP_LOG_LEVEL", "DEBUG")
+        monkeypatch.setenv("UNIX_MCP_LOG_RETENTION_DAYS", "10")
+        monkeypatch.setenv("UNIX_MCP_LOG_DIR", str(tmp_path))
 
         # Reload config module to pick up the environment variables
-        from linux_mcp_server import config
+        from unix_mcp_server import config
 
         importlib.reload(config)
 
         # Reload logging_config to pick up the new CONFIG
-        from linux_mcp_server import logging_config
+        from unix_mcp_server import logging_config
 
         importlib.reload(logging_config)
 
         # Import setup_logging again to get the reloaded version
-        from linux_mcp_server.logging_config import setup_logging
+        from unix_mcp_server.logging_config import setup_logging
 
         setup_logging()
 
@@ -57,8 +57,8 @@ class TestSetupLogging:
 
     def test_default_log_level_is_info(self, mocker, tmp_path):
         """Test that default log level is INFO."""
-        mocker.patch("linux_mcp_server.logging_config.CONFIG.log_dir", tmp_path)
-        mocker.patch("linux_mcp_server.logging_config.CONFIG.log_level", "INFO")
+        mocker.patch("unix_mcp_server.logging_config.CONFIG.log_dir", tmp_path)
+        mocker.patch("unix_mcp_server.logging_config.CONFIG.log_level", "INFO")
 
         setup_logging()
 

@@ -4,7 +4,7 @@ import pytest
 
 from fastmcp.exceptions import ToolError
 
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
 
 
 class TestDisallowLocalExecutionInContainers:

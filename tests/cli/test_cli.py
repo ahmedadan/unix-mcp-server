@@ -4,12 +4,12 @@ import pytest
 
 from pydantic_core import ValidationError
 
-from linux_mcp_server.__main__ import cli
-from linux_mcp_server.config import Config
+from unix_mcp_server.__main__ import cli
+from unix_mcp_server.config import Config
 
 
 def test_cli_version(mocker, capsys):
-    mocker.patch("linux_mcp_server.__main__.CONFIG.version", True)
+    mocker.patch("unix_mcp_server.__main__.CONFIG.version", True)
     regexp = re.compile(r"(\d+\.?)+")
     with pytest.raises(SystemExit):
         cli()
@@ -35,7 +35,7 @@ def test_cli_version(mocker, capsys):
     ids=["streamable", "http-host"],
 )
 def test_cli_transport(monkeypatch: pytest.MonkeyPatch, args, expected):
-    monkeypatch.setattr("sys.argv", ["linux-mcp-server", *args])
+    monkeypatch.setattr("sys.argv", ["unix-mcp-server", *args])
     monkeypatch.setitem(Config.model_config, "cli_parse_args", True)
 
     config = Config()
@@ -44,7 +44,7 @@ def test_cli_transport(monkeypatch: pytest.MonkeyPatch, args, expected):
 
 
 def test_cli_transport_invalid(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr("sys.argv", ["linux-mcp-server", "--transport", "nope"])
+    monkeypatch.setattr("sys.argv", ["unix-mcp-server", "--transport", "nope"])
     monkeypatch.setitem(Config.model_config, "cli_parse_args", True)
     with pytest.raises(ValidationError, match="Input should be"):
         Config()

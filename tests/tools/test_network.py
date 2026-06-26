@@ -16,7 +16,7 @@ def _force_linux(mock_platform_linux):
 @pytest.fixture
 def mock_execute(mock_execute_with_fallback_for):
     """Mock execute_with_fallback for network module."""
-    return mock_execute_with_fallback_for("linux_mcp_server.commands")
+    return mock_execute_with_fallback_for("unix_mcp_server.commands")
 
 
 class TestGetNetworkInterfaces:

@@ -65,7 +65,7 @@ jobs:
 
     environment:
       name: pypi
-      url: https://pypi.org/p/linux-mcp-server
+      url: https://pypi.org/p/unix-mcp-server
 
     permissions:
       id-token: write
@@ -204,10 +204,10 @@ jobs:
         run: uv python pin ${{ matrix.python-version }}
 
       - name: Build zipapp
-        run: make zipapp ZIPAPP_OUTPUT=linux-mcp-server-py${{ matrix.python-version }}-${{ matrix.image.family }}-${{ matrix.image.arch }}.pyz
+        run: make zipapp ZIPAPP_OUTPUT=unix-mcp-server-py${{ matrix.python-version }}-${{ matrix.image.family }}-${{ matrix.image.arch }}.pyz
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
         with:
-          files: linux-mcp-server-py${{ matrix.python-version }}-${{ matrix.image.family }}-${{ matrix.image.arch }}.pyz
+          files: unix-mcp-server-py${{ matrix.python-version }}-${{ matrix.image.family }}-${{ matrix.image.arch }}.pyz
           tag_name: ${{ github.ref_name }}

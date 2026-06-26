@@ -1,7 +1,7 @@
 import textwrap
 
-from linux_mcp_server.parsers import parse_proc_net_dev
-from linux_mcp_server.parsers import parse_proc_status
+from unix_mcp_server.parsers import parse_proc_net_dev
+from unix_mcp_server.parsers import parse_proc_status
 
 
 def test_parse_proc_net_dev_empty():

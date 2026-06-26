@@ -1,7 +1,7 @@
 """Integration-style tests for ``run_script`` MCP tools.
 
-Patches apply to ``linux_mcp_server.tools.run_script`` (the module object). The in-process
-server is built with ``LINUX_MCP_TOOLSET=both`` (see ``tests/conftest.py``).
+Patches apply to ``unix_mcp_server.tools.run_script`` (the module object). The in-process
+server is built with ``UNIX_MCP_TOOLSET=both`` (see ``tests/conftest.py``).
 """
 
 import shlex
@@ -14,19 +14,19 @@ import pytest
 
 from fastmcp.exceptions import ToolError
 
-from linux_mcp_server.config import Toolset
-from linux_mcp_server.connection.ssh import execute_command
-from linux_mcp_server.gatekeeper import GatekeeperResult
-from linux_mcp_server.gatekeeper import GatekeeperStatus
-from linux_mcp_server.tools.run_script import _wrap_script
-from linux_mcp_server.tools.run_script import BASH_STRICT_PREAMBLE
-from linux_mcp_server.tools.run_script import SCRIPT_TYPE_BASH
-from linux_mcp_server.tools.run_script import SCRIPT_TYPE_PYTHON
-from linux_mcp_server.tools.run_script import ScriptDetails
-from linux_mcp_server.tools.run_script import ScriptStore
+from unix_mcp_server.config import Toolset
+from unix_mcp_server.connection.ssh import execute_command
+from unix_mcp_server.gatekeeper import GatekeeperResult
+from unix_mcp_server.gatekeeper import GatekeeperStatus
+from unix_mcp_server.tools.run_script import _wrap_script
+from unix_mcp_server.tools.run_script import BASH_STRICT_PREAMBLE
+from unix_mcp_server.tools.run_script import SCRIPT_TYPE_BASH
+from unix_mcp_server.tools.run_script import SCRIPT_TYPE_PYTHON
+from unix_mcp_server.tools.run_script import ScriptDetails
+from unix_mcp_server.tools.run_script import ScriptStore
 
 
-run_script_mod = import_module("linux_mcp_server.tools.run_script")
+run_script_mod = import_module("unix_mcp_server.tools.run_script")
 
 
 def _tool_text(result: Any) -> str:

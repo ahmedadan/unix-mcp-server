@@ -5,12 +5,12 @@ on:
     branches:
       - main
     paths:
-      - 'src/linux_mcp_server/**'
+      - 'src/unix_mcp_server/**'
       - 'scripts/verify_installation.sh'
 
   pull_request:
     paths:
-      - 'src/linux_mcp_server/**'
+      - 'src/unix_mcp_server/**'
       - 'scripts/verify_installation.sh'
 
 permissions:

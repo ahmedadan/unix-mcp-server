@@ -1,7 +1,7 @@
 from fastmcp.server.dependencies import get_context
 from mcp.types import InitializeRequestParams
 
-from linux_mcp_server.config import CONFIG
+from unix_mcp_server.config import CONFIG
 
 
 RUN_SCRIPT_APP_URI = "ui://run_script_readonly_with_mcp_app/run-script-app.html"

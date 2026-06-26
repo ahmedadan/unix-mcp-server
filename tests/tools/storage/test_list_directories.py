@@ -4,7 +4,7 @@ import pytest
 
 from fastmcp.exceptions import ToolError
 
-from linux_mcp_server.tools.storage import OrderBy
+from unix_mcp_server.tools.storage import OrderBy
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="requires GNU version of coreutils/findutils")

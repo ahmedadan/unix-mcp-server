@@ -29,7 +29,7 @@ class GitLabAPI:
 
     @staticmethod
     def from_environment():
-        project = os.environ.get("CI_PROJECT_PATH", "rhel-lightspeed/mcp/linux-mcp-server")
+        project = os.environ.get("CI_PROJECT_PATH", "rhel-lightspeed/mcp/unix-mcp-server")
         host = os.environ.get("CI_SERVER_FQDN", "gitlab.cee.redhat.com")
         token = os.environ.get("GITLAB_TOKEN", "")
         if not token:
@@ -56,7 +56,7 @@ class GitHubAPI:
 
     @staticmethod
     def from_environment():
-        repo = os.environ.get("GITHUB_REPO", "rhel-lightspeed/linux-mcp-server")
+        repo = os.environ.get("GITHUB_REPO", "rhel-lightspeed/unix-mcp-server")
         token = os.environ.get("GITHUB_STATUS_TOKEN", "")
 
         return GitHubAPI(repo, token)

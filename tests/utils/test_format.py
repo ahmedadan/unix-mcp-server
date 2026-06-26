@@ -1,7 +1,7 @@
 import pytest
 
-from linux_mcp_server.utils.format import format_bytes
-from linux_mcp_server.utils.format import is_ipv6_link_local
+from unix_mcp_server.utils.format import format_bytes
+from unix_mcp_server.utils.format import is_ipv6_link_local
 
 
 @pytest.mark.parametrize(

@@ -54,7 +54,7 @@ async def detect_platform(host: str | None = None) -> Platform:
         return detect_local_platform()
 
     # Remote detection - import here to avoid circular imports
-    from linux_mcp_server.connection.ssh import get_connection_manager
+    from unix_mcp_server.connection.ssh import get_connection_manager
 
     manager = get_connection_manager()
     return await manager.detect_remote_platform(host)

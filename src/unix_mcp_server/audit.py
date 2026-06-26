@@ -1,4 +1,4 @@
-"""Audit logging utilities for Linux MCP Server.
+"""Audit logging utilities for Unix MCP Server.
 
 This module provides helper functions for consistent audit logging across
 the entire MCP server. All functions add structured context to log records
@@ -14,7 +14,7 @@ import typing as t
 from contextlib import contextmanager
 from datetime import timedelta
 
-from linux_mcp_server.utils import StrEnum
+from unix_mcp_server.utils import StrEnum
 
 
 Function: t.TypeAlias = t.Callable[..., t.Any]
@@ -188,7 +188,7 @@ def log_tool_call(func: t.Callable) -> Function:
 
     Works with sync or async functions.
     """
-    logger = logging.getLogger("linux-mcp-server")
+    logger = logging.getLogger("unix-mcp-server")
     tool_name = func.__name__
 
     @functools.wraps(func)

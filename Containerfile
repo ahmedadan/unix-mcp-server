@@ -15,7 +15,7 @@ RUN microdnf -y --nodocs --setopt=install_weak_deps=0 install \
 ARG PSEUDO_VERSION=0.1.0a
 
 ENV VENVS=/opt/venvs
-ENV UV_PROJECT=/usr/share/container-setup/linux-mcp-server/
+ENV UV_PROJECT=/usr/share/container-setup/unix-mcp-server/
 ENV UV_PROJECT_ENVIRONMENT="${VENVS}"/mcp
 ENV UV_PYTHON=/usr/bin/python
 ENV PATH=$VENVS/mcp/bin:"$VENVS/uv/bin:$PATH"
@@ -66,21 +66,21 @@ ENV PATH="${VENV}/bin:$PATH"
 ENV HOME=/var/lib/mcp
 
 # Application configuration
-ENV LINUX_MCP_SEARCH_FOR_SSH_KEY=True
+ENV UNIX_MCP_SEARCH_FOR_SSH_KEY=True
 
-LABEL com.redhat.component=linux-mcp-server
-LABEL cpe="cpe:2.3:a:redhat:linux_mcp_server:-:*:*:*:*:*:*:*"
-LABEL description="MCP Server for inspecting Linux"
+LABEL com.redhat.component=unix-mcp-server
+LABEL cpe="cpe:2.3:a:redhat:unix_mcp_server:-:*:*:*:*:*:*:*"
+LABEL description="MCP Server for inspecting Unix-like systems"
 LABEL distribution-scope=private
-LABEL io.k8s.description="MCP Server for inspecting Linux"
-LABEL io.k8s.display-name="Linux MCP Server"
-LABEL io.openshift.tags="rhel,mcp,linux"
+LABEL io.k8s.description="MCP Server for inspecting Unix-like systems"
+LABEL io.k8s.display-name="Unix MCP Server"
+LABEL io.openshift.tags="rhel,mcp,unix"
 LABEL konflux.additional-tags=${VERSION}
-LABEL name=linux-mcp-server
+LABEL name=unix-mcp-server
 LABEL org.opencontainers.image.created=${SOURCE_DATE_EPOCH}
 LABEL release=${PSEUDO_VERSION}
-LABEL summary="Linux MCP Server"
-LABEL url="https://github.com/rhel-lightspeed/linux-mcp-server"
+LABEL summary="Unix MCP Server"
+LABEL url="https://github.com/rhel-lightspeed/unix-mcp-server"
 LABEL vendor="Red Hat, Inc."
 LABEL version=${VERSION}
 
@@ -101,4 +101,4 @@ RUN useradd --key HOME_MODE=0775 --uid "$UID" --gid 0 --create-home --home-dir "
 USER mcp
 WORKDIR $HOME
 
-CMD ["linux-mcp-server"]
+CMD ["unix-mcp-server"]

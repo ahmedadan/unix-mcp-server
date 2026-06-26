@@ -9,7 +9,7 @@ from pydantic import Field
 from pydantic import field_serializer
 from pydantic import model_validator
 
-from linux_mcp_server.utils.format import format_bytes
+from unix_mcp_server.utils.format import format_bytes
 
 
 ### Default factory functions ###

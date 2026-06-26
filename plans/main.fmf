@@ -1,4 +1,4 @@
-summary: Functional linux-mcp-server testing
+summary: Functional unix-mcp-server testing
 
 .python_setup: &python_setup |
   dnf install -y python3 python3-pip

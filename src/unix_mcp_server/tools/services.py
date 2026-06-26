@@ -7,25 +7,25 @@ from pathlib import PurePosixPath
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.commands import get_command
-from linux_mcp_server.formatters import format_launchd_service_status
-from linux_mcp_server.formatters import format_launchd_services_list
-from linux_mcp_server.formatters import format_service_logs
-from linux_mcp_server.formatters import format_service_status
-from linux_mcp_server.formatters import format_services_list
-from linux_mcp_server.models import LaunchdService
-from linux_mcp_server.parsers import parse_launchctl_list
-from linux_mcp_server.parsers import parse_launchctl_print
-from linux_mcp_server.parsers import parse_launchctl_print_domain
-from linux_mcp_server.parsers import parse_launchd_service_count
-from linux_mcp_server.parsers import parse_service_count
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
-from linux_mcp_server.utils.platform import detect_platform
-from linux_mcp_server.utils.platform import Platform
-from linux_mcp_server.utils.types import Host
-from linux_mcp_server.utils.validation import is_empty_output
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.commands import get_command
+from unix_mcp_server.formatters import format_launchd_service_status
+from unix_mcp_server.formatters import format_launchd_services_list
+from unix_mcp_server.formatters import format_service_logs
+from unix_mcp_server.formatters import format_service_status
+from unix_mcp_server.formatters import format_services_list
+from unix_mcp_server.models import LaunchdService
+from unix_mcp_server.parsers import parse_launchctl_list
+from unix_mcp_server.parsers import parse_launchctl_print
+from unix_mcp_server.parsers import parse_launchctl_print_domain
+from unix_mcp_server.parsers import parse_launchd_service_count
+from unix_mcp_server.parsers import parse_service_count
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.platform import detect_platform
+from unix_mcp_server.utils.platform import Platform
+from unix_mcp_server.utils.types import Host
+from unix_mcp_server.utils.validation import is_empty_output
 
 
 @mcp.tool(
@@ -164,7 +164,7 @@ async def get_service_status(
 
 async def _candidate_launchd_domains(host: Host) -> list[str]:
     """Return common launchd domains for the current user/session."""
-    from linux_mcp_server.connection.ssh import execute_with_fallback
+    from unix_mcp_server.connection.ssh import execute_with_fallback
 
     _, uid_out, _ = await execute_with_fallback(("id", "-u"), host=host)
     uid = uid_out.strip() if isinstance(uid_out, str) else uid_out.decode("utf-8", errors="replace").strip()

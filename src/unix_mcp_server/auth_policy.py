@@ -12,11 +12,11 @@ from fastmcp.tools import Tool
 from pydantic import BaseModel
 from pydantic import model_validator
 
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.toolset import get_toolset
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.toolset import get_toolset
 
 
-logger = logging.getLogger("linux-mcp-server")
+logger = logging.getLogger("unix-mcp-server")
 
 
 class PolicyAction(str, Enum):

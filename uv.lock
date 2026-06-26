@@ -1952,7 +1952,7 @@ wheels = [
 ]
 
 [[package]]
-name = "linux-mcp-server"
+name = "unix-mcp-server"
 source = { editable = "." }
 dependencies = [
     { name = "asyncssh", extra = ["bcrypt"] },

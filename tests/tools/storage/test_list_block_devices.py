@@ -47,7 +47,7 @@ async def test_list_block_devices(mock_execute_with_fallback, mcp_client):
 )
 async def test_list_block_devices_command_failure(side_effect, expected_match, mocker, mcp_client):
     mocker.patch(
-        "linux_mcp_server.commands.execute_with_fallback",
+        "unix_mcp_server.commands.execute_with_fallback",
         side_effect=side_effect,
         autospec=True,
     )

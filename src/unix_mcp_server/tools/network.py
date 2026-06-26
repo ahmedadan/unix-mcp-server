@@ -2,27 +2,27 @@
 
 from mcp.types import ToolAnnotations
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.commands import get_command
-from linux_mcp_server.commands import get_command_group
-from linux_mcp_server.formatters import format_listening_ports
-from linux_mcp_server.formatters import format_network_connections
-from linux_mcp_server.formatters import format_network_interfaces
-from linux_mcp_server.parsers import merge_macos_interfaces
-from linux_mcp_server.parsers import parse_ifconfig
-from linux_mcp_server.parsers import parse_ip_brief
-from linux_mcp_server.parsers import parse_lsof_connections
-from linux_mcp_server.parsers import parse_lsof_listening
-from linux_mcp_server.parsers import parse_netstat_ibn
-from linux_mcp_server.parsers import parse_proc_net_dev
-from linux_mcp_server.parsers import parse_ss_connections
-from linux_mcp_server.parsers import parse_ss_listening
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
-from linux_mcp_server.utils.platform import detect_platform
-from linux_mcp_server.utils.platform import Platform
-from linux_mcp_server.utils.types import Host
-from linux_mcp_server.utils.validation import is_successful_output
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.commands import get_command
+from unix_mcp_server.commands import get_command_group
+from unix_mcp_server.formatters import format_listening_ports
+from unix_mcp_server.formatters import format_network_connections
+from unix_mcp_server.formatters import format_network_interfaces
+from unix_mcp_server.parsers import merge_macos_interfaces
+from unix_mcp_server.parsers import parse_ifconfig
+from unix_mcp_server.parsers import parse_ip_brief
+from unix_mcp_server.parsers import parse_lsof_connections
+from unix_mcp_server.parsers import parse_lsof_listening
+from unix_mcp_server.parsers import parse_netstat_ibn
+from unix_mcp_server.parsers import parse_proc_net_dev
+from unix_mcp_server.parsers import parse_ss_connections
+from unix_mcp_server.parsers import parse_ss_listening
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.platform import detect_platform
+from unix_mcp_server.utils.platform import Platform
+from unix_mcp_server.utils.types import Host
+from unix_mcp_server.utils.validation import is_successful_output
 
 
 @mcp.tool(

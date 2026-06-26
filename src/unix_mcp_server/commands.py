@@ -11,8 +11,8 @@ from types import MappingProxyType
 from pydantic import BaseModel
 from pydantic import ConfigDict
 
-from linux_mcp_server.connection.ssh import execute_with_fallback
-from linux_mcp_server.utils.platform import Platform
+from unix_mcp_server.connection.ssh import execute_with_fallback
+from unix_mcp_server.utils.platform import Platform
 
 
 class CommandSpec(BaseModel):

@@ -10,20 +10,20 @@ from litellm import Choices
 from litellm import ModelResponse
 from litellm import Usage
 
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.config import GatekeeperConfig
-from linux_mcp_server.config import ReasoningEffort
-from linux_mcp_server.gatekeeper import GatekeeperResult
-from linux_mcp_server.gatekeeper import GatekeeperStatus
-from linux_mcp_server.gatekeeper.check_run_script import check_run_script
-from linux_mcp_server.gatekeeper.check_run_script import check_run_script_with_stats
-from linux_mcp_server.gatekeeper.check_run_script import GatekeeperException
-from linux_mcp_server.gatekeeper.check_run_script import get_model
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.config import GatekeeperConfig
+from unix_mcp_server.config import ReasoningEffort
+from unix_mcp_server.gatekeeper import GatekeeperResult
+from unix_mcp_server.gatekeeper import GatekeeperStatus
+from unix_mcp_server.gatekeeper.check_run_script import check_run_script
+from unix_mcp_server.gatekeeper.check_run_script import check_run_script_with_stats
+from unix_mcp_server.gatekeeper.check_run_script import GatekeeperException
+from unix_mcp_server.gatekeeper.check_run_script import get_model
 
 
-# Workaround: with python-3.10, mocker.patch("linux_mcp_server.gatekeeper.check_run_script.X")
+# Workaround: with python-3.10, mocker.patch("unix_mcp_server.gatekeeper.check_run_script.X")
 # doesn't work because it finds the imported check_run_script function rather than the module.
-check_run_script_module = importlib.import_module("linux_mcp_server.gatekeeper.check_run_script")
+check_run_script_module = importlib.import_module("unix_mcp_server.gatekeeper.check_run_script")
 
 
 RESULT_CASES = [
@@ -72,7 +72,7 @@ class TestGetModel:
 
     def test_raises_when_model_not_configured(self, mocker):
         mocker.patch.object(CONFIG.gatekeeper, "model", None)
-        with pytest.raises(ValueError, match="To use run_script tools, you must set LINUX_MCP_GATEKEEPER__MODEL"):
+        with pytest.raises(ValueError, match="To use run_script tools, you must set UNIX_MCP_GATEKEEPER__MODEL"):
             get_model()
 
 

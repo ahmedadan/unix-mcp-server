@@ -4,14 +4,14 @@ import logging
 
 import pytest
 
-from linux_mcp_server.audit import AuditContext
-from linux_mcp_server.audit import Event
-from linux_mcp_server.audit import ExecutionMode
-from linux_mcp_server.audit import log_ssh_command
-from linux_mcp_server.audit import log_ssh_connect
-from linux_mcp_server.audit import sanitize_parameters
-from linux_mcp_server.audit import SENSITIVE_FIELDS
-from linux_mcp_server.audit import Status
+from unix_mcp_server.audit import AuditContext
+from unix_mcp_server.audit import Event
+from unix_mcp_server.audit import ExecutionMode
+from unix_mcp_server.audit import log_ssh_command
+from unix_mcp_server.audit import log_ssh_connect
+from unix_mcp_server.audit import sanitize_parameters
+from unix_mcp_server.audit import SENSITIVE_FIELDS
+from unix_mcp_server.audit import Status
 
 
 class TestSanitizeParameters:

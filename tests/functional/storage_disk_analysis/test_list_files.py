@@ -1,4 +1,4 @@
-# Copyright Contributors to the linux-mcp-server project
+# Copyright Contributors to the unix-mcp-server project
 # SPDX-License-Identifier: Apache-2.0
 import json
 

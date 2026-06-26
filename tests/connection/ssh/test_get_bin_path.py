@@ -1,12 +1,12 @@
 import asyncssh
 import pytest
 
-from linux_mcp_server.connection.ssh import get_bin_path
-from linux_mcp_server.connection.ssh import get_remote_bin_path
+from unix_mcp_server.connection.ssh import get_bin_path
+from unix_mcp_server.connection.ssh import get_remote_bin_path
 
 
 def test_get_bin_path_not_found(mocker):
-    mocker.patch("linux_mcp_server.connection.ssh.shutil.which", return_value=None)
+    mocker.patch("unix_mcp_server.connection.ssh.shutil.which", return_value=None)
     with pytest.raises(FileNotFoundError, match="Unable to find"):
         get_bin_path("/bin/ls")
 

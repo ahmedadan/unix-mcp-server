@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 # Register script tools on the in-process MCP instance used by ``mcp_client``.
 # Default CLI/config is FIXED-only; tests need validate_script / run_script / etc.
-os.environ.setdefault("LINUX_MCP_TOOLSET", "both")
-os.environ.setdefault("LINUX_MCP_GATEKEEPER__MODEL", "test/gatekeeper-placeholder")
+os.environ.setdefault("UNIX_MCP_TOOLSET", "both")
+os.environ.setdefault("UNIX_MCP_GATEKEEPER__MODEL", "test/gatekeeper-placeholder")
 
 import pytest
 
@@ -17,11 +17,11 @@ from fastmcp.client import Client
 from mcp.types import Implementation
 from mcp.types import InitializeRequest
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.config import Toolset
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils.platform import Platform
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.config import Toolset
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils.platform import Platform
 
 
 def pytest_configure() -> None:
@@ -157,7 +157,7 @@ def mock_execute_with_fallback_for(mocker):
     Usage:
         @pytest.fixture
         def mock_execute_with_fallback(mock_execute_with_fallback_for):
-            return mock_execute_with_fallback_for("linux_mcp_server.commands")
+            return mock_execute_with_fallback_for("unix_mcp_server.commands")
 
         async def test_something(mock_execute_with_fallback):
             mock_execute_with_fallback.return_value = (0, "output", "")
@@ -182,8 +182,8 @@ def mock_getuser(mocker):
 
 @pytest.fixture
 def mock_execute_with_fallback(mock_execute_with_fallback_for):
-    """Shared execute_with_fallback mock for linux_mcp_server.commands."""
-    return mock_execute_with_fallback_for("linux_mcp_server.commands")
+    """Shared execute_with_fallback mock for unix_mcp_server.commands."""
+    return mock_execute_with_fallback_for("unix_mcp_server.commands")
 
 
 @pytest.fixture
@@ -199,31 +199,31 @@ def mock_platform_linux(mocker):
 
     # Patch in all modules that use detect_platform
     mocker.patch(
-        "linux_mcp_server.tools.logs.detect_platform",
+        "unix_mcp_server.tools.logs.detect_platform",
         side_effect=_detect_linux,
     )
     mocker.patch(
-        "linux_mcp_server.tools.services.detect_platform",
+        "unix_mcp_server.tools.services.detect_platform",
         side_effect=_detect_linux,
     )
     mocker.patch(
-        "linux_mcp_server.tools.processes.detect_platform",
+        "unix_mcp_server.tools.processes.detect_platform",
         side_effect=_detect_linux,
     )
     mocker.patch(
-        "linux_mcp_server.tools.storage.detect_platform",
+        "unix_mcp_server.tools.storage.detect_platform",
         side_effect=_detect_linux,
     )
     mocker.patch(
-        "linux_mcp_server.tools.network.detect_platform",
+        "unix_mcp_server.tools.network.detect_platform",
         side_effect=_detect_linux,
     )
     mocker.patch(
-        "linux_mcp_server.tools.system_info.detect_platform",
+        "unix_mcp_server.tools.system_info.detect_platform",
         side_effect=_detect_linux,
     )
     return mocker.patch(
-        "linux_mcp_server.utils.platform.detect_platform",
+        "unix_mcp_server.utils.platform.detect_platform",
         side_effect=_detect_linux,
     )
 
@@ -241,30 +241,30 @@ def mock_platform_macos(mocker):
 
     # Patch in all modules that use detect_platform
     mocker.patch(
-        "linux_mcp_server.tools.logs.detect_platform",
+        "unix_mcp_server.tools.logs.detect_platform",
         side_effect=_detect_macos,
     )
     mocker.patch(
-        "linux_mcp_server.tools.services.detect_platform",
+        "unix_mcp_server.tools.services.detect_platform",
         side_effect=_detect_macos,
     )
     mocker.patch(
-        "linux_mcp_server.tools.processes.detect_platform",
+        "unix_mcp_server.tools.processes.detect_platform",
         side_effect=_detect_macos,
     )
     mocker.patch(
-        "linux_mcp_server.tools.storage.detect_platform",
+        "unix_mcp_server.tools.storage.detect_platform",
         side_effect=_detect_macos,
     )
     mocker.patch(
-        "linux_mcp_server.tools.network.detect_platform",
+        "unix_mcp_server.tools.network.detect_platform",
         side_effect=_detect_macos,
     )
     mocker.patch(
-        "linux_mcp_server.tools.system_info.detect_platform",
+        "unix_mcp_server.tools.system_info.detect_platform",
         side_effect=_detect_macos,
     )
     return mocker.patch(
-        "linux_mcp_server.utils.platform.detect_platform",
+        "unix_mcp_server.utils.platform.detect_platform",
         side_effect=_detect_macos,
     )

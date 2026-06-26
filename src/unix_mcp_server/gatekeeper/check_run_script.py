@@ -15,9 +15,9 @@ from litellm.exceptions import Timeout
 from pydantic import BaseModel
 from pydantic import ValidationError
 
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.config import ReasoningEffort
-from linux_mcp_server.utils import StrEnum
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.config import ReasoningEffort
+from unix_mcp_server.utils import StrEnum
 
 
 # LiteLLM has bugs where the custom_llm_provider is not properly
@@ -27,14 +27,14 @@ from linux_mcp_server.utils import StrEnum
 litellm.suppress_debug_info = True
 
 
-logger = logging.getLogger("linux-mcp-server")
+logger = logging.getLogger("unix-mcp-server")
 
 
 def get_model() -> str:
     if CONFIG.gatekeeper.model:
         return CONFIG.gatekeeper.model
     else:
-        raise ValueError("To use run_script tools, you must set LINUX_MCP_GATEKEEPER__MODEL")
+        raise ValueError("To use run_script tools, you must set UNIX_MCP_GATEKEEPER__MODEL")
 
 
 READONLY_INSTRUCTION = """
@@ -49,7 +49,7 @@ READONLY_USE_CASES = "get the status of a system, or diagnose a problem"
 READWRITE_USE_CASES = "modify system settings, or fix a problem"
 
 PROMPT = """\
-The user is using a language model connected to the linux-mcp-server
+The user is using a language model connected to the unix-mcp-server
 Model Context Protocol server, and are using it to do one or more of the
 following: {use_cases}.
 

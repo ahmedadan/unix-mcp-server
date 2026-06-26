@@ -12,8 +12,8 @@ Required environment variables:
   GITLAB_TOKEN      - GitLab access token with 'write_repository' scope
 
 Optional environment variables:
-  GITHUB_REPO           - GitHub repository (default: rhel-lightspeed/linux-mcp-server)
-  CI_PROJECT_PATH       - GitLab project path (default: rhel-lightspeed/mcp/linux-mcp-server)
+  GITHUB_REPO           - GitHub repository (default: rhel-lightspeed/unix-mcp-server)
+  CI_PROJECT_PATH       - GitLab project path (default: rhel-lightspeed/mcp/unix-mcp-server)
   CI_SERVER_FQDN        - GitLab hostname (default: gitlab.cee.redhat.com)
   CI_SERVER_TLS_CA_FILE - Path to CA certificate for the GitLab server
   GITHUB_STATUS_TOKEN   - GitHub PAT for posting commit statuses (if unset, status posting is skipped)

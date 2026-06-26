@@ -2,9 +2,9 @@
 
 import pytest
 
-from linux_mcp_server.utils.platform import detect_local_platform
-from linux_mcp_server.utils.platform import parse_uname_output
-from linux_mcp_server.utils.platform import Platform
+from unix_mcp_server.utils.platform import detect_local_platform
+from unix_mcp_server.utils.platform import parse_uname_output
+from unix_mcp_server.utils.platform import Platform
 
 
 class TestPlatform:

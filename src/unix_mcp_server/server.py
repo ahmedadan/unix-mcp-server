@@ -1,4 +1,4 @@
-"""Core MCP server for Linux diagnostics using FastMCP."""
+"""Core MCP server for Unix-like diagnostics using FastMCP."""
 
 import logging
 import sys
@@ -20,22 +20,22 @@ from fastmcp.utilities.components import FastMCPComponent
 from mcp.types import InitializeRequest
 from mcp.types import InitializeResult
 
-import linux_mcp_server
+import unix_mcp_server
 
-from linux_mcp_server.auth import create_auth_provider
-from linux_mcp_server.auth_policy import evaluate_policy
-from linux_mcp_server.auth_policy import PolicyAction
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.config import Toolset
-from linux_mcp_server.config import Transport
-from linux_mcp_server.execution_context import ExecutionContext
-from linux_mcp_server.execution_context import use_execution_context
-from linux_mcp_server.mcp_app import hide_app_tools_for_client
-from linux_mcp_server.mcp_app import MCP_APP_MIME_TYPE
-from linux_mcp_server.mcp_app import RUN_SCRIPT_APP_URI
-from linux_mcp_server.mcp_app import use_mcp_app_for_client
-from linux_mcp_server.toolset import get_toolset
-from linux_mcp_server.toolset import Toolset as ToolsetInfo
+from unix_mcp_server.auth import create_auth_provider
+from unix_mcp_server.auth_policy import evaluate_policy
+from unix_mcp_server.auth_policy import PolicyAction
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.config import Toolset
+from unix_mcp_server.config import Transport
+from unix_mcp_server.execution_context import ExecutionContext
+from unix_mcp_server.execution_context import use_execution_context
+from unix_mcp_server.mcp_app import hide_app_tools_for_client
+from unix_mcp_server.mcp_app import MCP_APP_MIME_TYPE
+from unix_mcp_server.mcp_app import RUN_SCRIPT_APP_URI
+from unix_mcp_server.mcp_app import use_mcp_app_for_client
+from unix_mcp_server.toolset import get_toolset
+from unix_mcp_server.toolset import Toolset as ToolsetInfo
 
 
 def monkeypatch_fastmcp_for_app_visibility():
@@ -52,7 +52,7 @@ def monkeypatch_fastmcp_for_app_visibility():
 monkeypatch_fastmcp_for_app_visibility()
 
 
-logger = logging.getLogger("linux-mcp-server")
+logger = logging.getLogger("unix-mcp-server")
 
 INSTRUCTIONS_FIXED = """You have access to predefined commands that inspect the system. They run standard Linux utilities and return formatted results.
 
@@ -65,14 +65,14 @@ These tools map to six areas:
 - **Network:** interfaces and stats, active connections, listening ports and processes.
 - **Processes:** full process list and detailed info for a given PID.
 - **Storage and files:** block devices; list directories or files under a path (sort by size, name, or modification time); read a file. Paths must be absolute.
-- **Logs:** systemd journal filters on Linux; unified logging filters (process, subsystem, predicate, level) on macOS; and tail of a specific log file. Log file paths are restricted to an allowlist (LINUX_MCP_ALLOWED_LOG_PATHS).
+- **Logs:** systemd journal filters on Linux; unified logging filters (process, subsystem, predicate, level) on macOS; and tail of a specific log file. Log file paths are restricted to an allowlist (UNIX_MCP_ALLOWED_LOG_PATHS).
 
 ## Behavior
 
 - **Remote execution:** Every tool accepts an optional `host` argument. When set, the work runs on that host over SSH instead of locally.
 - **Containers:** If the `container` environment variable is set, tools refuse to run locally; a remote `host` must be used.
 - **Read-only vs destructive:** All tools are marked read-only. Do not expect to be able to modify the system.
-- **Log file access:** requires explicit allowlist configuration via LINUX_MCP_ALLOWED_LOG_PATHS
+- **Log file access:** requires explicit allowlist configuration via UNIX_MCP_ALLOWED_LOG_PATHS
 - **Service names:** Linux service names automatically append '.service' suffix if not provided; macOS service names are launchd labels such as com.apple.Finder
 - **File paths:** must be absolute
 """
@@ -108,7 +108,7 @@ You must validate a script before it will be allowed to run.
 
 - **Remote execution:** Every tool accepts an optional `host` argument. When set, the work runs on that host over SSH instead of locally.
 - **Containers:** If the `container` environment variable is set, tools refuse to run locally; a remote `host` must be used.
-- **Log file access:** requires explicit allowlist configuration via LINUX_MCP_ALLOWED_LOG_PATHS
+- **Log file access:** requires explicit allowlist configuration via UNIX_MCP_ALLOWED_LOG_PATHS
 - **Service names:** Linux service names automatically append '.service' suffix if not provided; macOS service names are launchd labels such as com.apple.Finder
 - **File paths:** must be absolute
 """
@@ -124,7 +124,7 @@ These tools map to six areas:
 - **Network:** interfaces and stats, active connections, listening ports and processes.
 - **Processes:** full process list and detailed info for a given PID.
 - **Storage and files:** block devices; list directories or files under a path (sort by size, name, or modification time); read a file. Paths must be absolute.
-- **Logs:** systemd journal filters on Linux; unified logging filters (process, subsystem, predicate, level) on macOS; and tail of a specific log file. Log file paths are restricted to an allowlist (LINUX_MCP_ALLOWED_LOG_PATHS).
+- **Logs:** systemd journal filters on Linux; unified logging filters (process, subsystem, predicate, level) on macOS; and tail of a specific log file. Log file paths are restricted to an allowlist (UNIX_MCP_ALLOWED_LOG_PATHS).
 
 ## Script tools
 
@@ -154,7 +154,7 @@ These tools map to six areas:
 
 - **Remote execution:** Every tool accepts an optional `host` argument. When set, the work runs on that host over SSH instead of locally.
 - **Containers:** If the `container` environment variable is set, tools refuse to run locally; a remote `host` must be used.
-- **Log file access:** requires explicit allowlist configuration via LINUX_MCP_ALLOWED_LOG_PATHS
+- **Log file access:** requires explicit allowlist configuration via UNIX_MCP_ALLOWED_LOG_PATHS
 - **Service names:** Linux service names automatically append '.service' suffix if not provided; macOS service names are launchd labels such as com.apple.Finder
 - **File paths:** must be absolute
 """
@@ -181,7 +181,7 @@ def _current_toolset():
 
 def _check_gatekeeper_model():
     if CONFIG.toolset != Toolset.FIXED and CONFIG.gatekeeper.model is None:
-        logger.error("LINUX_MCP_GATEKEEPER__MODEL not set, this is needed for run_script tools")
+        logger.error("UNIX_MCP_GATEKEEPER__MODEL not set, this is needed for run_script tools")
         sys.exit(1)
 
 
@@ -190,7 +190,7 @@ _check_gatekeeper_model()
 # Create auth provider if configured
 auth_provider = create_auth_provider()
 
-mcp = FastMCP("linux-mcp-server", version=linux_mcp_server.__version__, auth=auth_provider)
+mcp = FastMCP("unix-mcp-server", version=unix_mcp_server.__version__, auth=auth_provider)
 
 
 @mcp.resource(
@@ -201,12 +201,12 @@ def run_script_app_html() -> ResourceResult:
     filename = "run-script-app.html"
 
     # Try ui_resources first (wheel install)
-    ui_resources_path = resources.files(linux_mcp_server).joinpath("ui_resources")
+    ui_resources_path = resources.files(unix_mcp_server).joinpath("ui_resources")
     resource_file = ui_resources_path.joinpath(filename)
     logger.debug(f"Checking for UI resource at: {resource_file}")
     # Check if we need to fall back to mcp-app/dist (editable install)
     if not resource_file.is_file():
-        package_path = Path(linux_mcp_server.__file__).parent
+        package_path = Path(unix_mcp_server.__file__).parent
         repo_root = package_path.parent.parent
         mcp_app_dist = repo_root / "mcp-app" / "dist" / filename
         logger.debug(f"Checking for UI resource at: {mcp_app_dist}")
@@ -226,7 +226,7 @@ def run_script_app_html() -> ResourceResult:
     return ResourceResult(contents=[ResourceContent(html, mime_type=MCP_APP_MIME_TYPE)])
 
 
-from linux_mcp_server.tools import *  # noqa: E402, F403
+from unix_mcp_server.tools import *  # noqa: E402, F403
 
 
 @dataclass

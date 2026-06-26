@@ -44,7 +44,7 @@ async def test_read_file_remote(mock_execute_with_fallback, mcp_client):
 
 
 async def test_read_file_rejects_large_local_file(tmp_path, mcp_client, mocker):
-    mocker.patch("linux_mcp_server.tools.storage.CONFIG.max_file_read_bytes", 8)
+    mocker.patch("unix_mcp_server.tools.storage.CONFIG.max_file_read_bytes", 8)
     test_file = tmp_path / "big.txt"
     test_file.write_text("0123456789")
 
@@ -53,7 +53,7 @@ async def test_read_file_rejects_large_local_file(tmp_path, mcp_client, mocker):
 
 
 async def test_read_file_remote_rejects_large_file(mock_execute_with_fallback, mcp_client, mocker):
-    mocker.patch("linux_mcp_server.tools.storage.CONFIG.max_file_read_bytes", 8)
+    mocker.patch("unix_mcp_server.tools.storage.CONFIG.max_file_read_bytes", 8)
     mock_execute_with_fallback.return_value = (0, "10", "")
 
     with pytest.raises(ToolError, match="too large"):
@@ -71,7 +71,7 @@ async def test_read_file_remote_command_failure(mock_execute_with_fallback, mcp_
 
 
 async def test_read_file_sentinel_rejects_over_limit(tmp_path, mcp_client, mocker):
-    mocker.patch("linux_mcp_server.tools.storage.CONFIG.max_file_read_bytes", 8)
+    mocker.patch("unix_mcp_server.tools.storage.CONFIG.max_file_read_bytes", 8)
     test_file = tmp_path / "sneaky.txt"
     test_file.write_text("012345678")
 
@@ -82,7 +82,7 @@ async def test_read_file_sentinel_rejects_over_limit(tmp_path, mcp_client, mocke
 
 
 async def test_read_file_custom_limit(tmp_path, mcp_client, mocker):
-    mocker.patch("linux_mcp_server.tools.storage.CONFIG.max_file_read_bytes", 4096)
+    mocker.patch("unix_mcp_server.tools.storage.CONFIG.max_file_read_bytes", 4096)
     test_file = tmp_path / "small.txt"
     test_file.write_text("OK")
 

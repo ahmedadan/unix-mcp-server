@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pytest
 
-from linux_mcp_server.connection.ssh import execute_command
-from linux_mcp_server.connection.ssh import SSHConnectionManager
-from linux_mcp_server.execution_context import ExecutionContext
-from linux_mcp_server.execution_context import use_execution_context
+from unix_mcp_server.connection.ssh import execute_command
+from unix_mcp_server.connection.ssh import SSHConnectionManager
+from unix_mcp_server.execution_context import ExecutionContext
+from unix_mcp_server.execution_context import use_execution_context
 
 
 @pytest.fixture
@@ -13,7 +13,7 @@ def mock_connection_manager(mocker):
     """Fixture to mock the SSH connection manager."""
     mock_manager = mocker.Mock(spec=SSHConnectionManager)
     mock_manager.execute_remote = mocker.AsyncMock(return_value=(0, "output", ""))
-    mocker.patch("linux_mcp_server.connection.ssh._connection_manager", mock_manager)
+    mocker.patch("unix_mcp_server.connection.ssh._connection_manager", mock_manager)
     return mock_manager
 
 

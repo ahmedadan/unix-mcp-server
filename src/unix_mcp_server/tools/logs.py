@@ -10,18 +10,18 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 from pydantic.functional_validators import BeforeValidator
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.commands import get_command
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.models import LogEntries
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils import StrEnum
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
-from linux_mcp_server.utils.platform import detect_platform
-from linux_mcp_server.utils.platform import Platform
-from linux_mcp_server.utils.types import Host
-from linux_mcp_server.utils.validation import is_empty_output
-from linux_mcp_server.utils.validation import validate_path
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.commands import get_command
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.models import LogEntries
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils import StrEnum
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.platform import detect_platform
+from unix_mcp_server.utils.platform import Platform
+from unix_mcp_server.utils.types import Host
+from unix_mcp_server.utils.validation import is_empty_output
+from unix_mcp_server.utils.validation import validate_path
 
 
 _PRIORITY_TO_MACOS_LEVEL = {
@@ -291,14 +291,14 @@ async def read_log_file(
     """Read a specific log file.
 
     Retrieves the last N lines from a log file. The file path must be in the
-    allowed list configured via LINUX_MCP_ALLOWED_LOG_PATHS environment variable.
+    allowed list configured via UNIX_MCP_ALLOWED_LOG_PATHS environment variable.
     """
     # Get allowed log paths from environment variable
     allowed_paths_env = CONFIG.allowed_log_paths
 
     if not allowed_paths_env:
         raise ToolError(
-            "No log files are allowed. Set LINUX_MCP_ALLOWED_LOG_PATHS environment variable "
+            "No log files are allowed. Set UNIX_MCP_ALLOWED_LOG_PATHS environment variable "
             "with comma-separated list of allowed log file paths."
         )
 

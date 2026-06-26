@@ -1,6 +1,6 @@
 import pytest
 
-from linux_mcp_server.connection.ssh import discover_ssh_key
+from unix_mcp_server.connection.ssh import discover_ssh_key
 
 
 @pytest.fixture
@@ -30,21 +30,21 @@ def ssh_ed25519(ssh_dir):
 @pytest.fixture
 def config_search(tmp_path, mocker):
     mocker.patch("pathlib.Path.home", return_value=tmp_path)
-    mocker.patch("linux_mcp_server.connection.ssh.CONFIG.ssh_key_path", None)
-    mocker.patch("linux_mcp_server.connection.ssh.CONFIG.search_for_ssh_key", True)
+    mocker.patch("unix_mcp_server.connection.ssh.CONFIG.ssh_key_path", None)
+    mocker.patch("unix_mcp_server.connection.ssh.CONFIG.search_for_ssh_key", True)
 
 
 @pytest.fixture
 def config_specify_key(ssh_ed25519, mocker):
     mocker.patch("pathlib.Path.home", return_value=ssh_ed25519.parent)
-    mocker.patch("linux_mcp_server.connection.ssh.CONFIG.ssh_key_path", ssh_ed25519)
+    mocker.patch("unix_mcp_server.connection.ssh.CONFIG.ssh_key_path", ssh_ed25519)
 
 
 def test_discover_ssh_key_env_var_not_exists(tmp_path, mocker):
     """Test SSH key discovery with non-existent env var path."""
     key_path = tmp_path / "nonexistent_key"
 
-    mocker.patch("linux_mcp_server.connection.ssh.CONFIG.ssh_key_path", key_path)
+    mocker.patch("unix_mcp_server.connection.ssh.CONFIG.ssh_key_path", key_path)
 
     result = discover_ssh_key()
 

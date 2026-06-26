@@ -14,8 +14,8 @@ Required environment variables:
   MIRROR_START_TIME   - ISO 8601 UTC timestamp recorded before the mirror push
 
 Optional environment variables:
-  GITHUB_REPO           - GitHub repository (default: rhel-lightspeed/linux-mcp-server)
-  CI_PROJECT_PATH       - GitLab project path (default: rhel-lightspeed/mcp/linux-mcp-server)
+  GITHUB_REPO           - GitHub repository (default: rhel-lightspeed/unix-mcp-server)
+  CI_PROJECT_PATH       - GitLab project path (default: rhel-lightspeed/mcp/unix-mcp-server)
   CI_SERVER_FQDN        - GitLab hostname (default: gitlab.cee.redhat.com)
   CI_SERVER_TLS_CA_FILE - Path to CA certificate for the GitLab server
 """
@@ -31,11 +31,11 @@ from pipeline_utils import GitLabAPI
 from pipeline_utils import post_github_status
 
 
-KONFLUX_PREFIX = "**Konflux Production Internal/linux-mcp-server-pr**"
-RUN_NAME_PATTERN = re.compile(r"linux-mcp-server-pr-[a-z0-9]+")
+KONFLUX_PREFIX = "**Konflux Production Internal/unix-mcp-server-pr**"
+RUN_NAME_PATTERN = re.compile(r"unix-mcp-server-pr-[a-z0-9]+")
 PIPELINE_URL_PATTERN = re.compile(
     r"https://konflux-ui\.apps\.stone-prod-p02\.hjvn\.p1\.openshiftapps\.com"
-    r"/ns/[a-z0-9-]+/pipelinerun/linux-mcp-server-pr-[a-z0-9]+"
+    r"/ns/[a-z0-9-]+/pipelinerun/unix-mcp-server-pr-[a-z0-9]+"
 )
 
 KONFLUX_START_INTERVAL = 30

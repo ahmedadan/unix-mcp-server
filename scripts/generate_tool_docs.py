@@ -22,43 +22,43 @@ from fastmcp.tools import FunctionTool
 
 # Module name → (display order, heading, filename slug, description)
 MODULE_CATEGORIES: dict[str, tuple[int, str, str, str]] = {
-    "linux_mcp_server.tools.system_info": (
+    "unix_mcp_server.tools.system_info": (
         0,
         "System Information",
         "system-information",
         "Tools for retrieving system, CPU, memory, disk, hardware, and macOS-specific diagnostic information.",
     ),
-    "linux_mcp_server.tools.services": (
+    "unix_mcp_server.tools.services": (
         1,
         "Services",
         "services",
         "Tools for inspecting systemd services on Linux and launchd jobs on macOS.",
     ),
-    "linux_mcp_server.tools.processes": (
+    "unix_mcp_server.tools.processes": (
         2,
         "Processes",
         "processes",
         "Tools for listing and inspecting running processes.",
     ),
-    "linux_mcp_server.tools.logs": (
+    "unix_mcp_server.tools.logs": (
         3,
         "Logs",
         "logs",
         "Tools for reading systemd journal logs on Linux, unified logs on macOS, and log files.",
     ),
-    "linux_mcp_server.tools.network": (
+    "unix_mcp_server.tools.network": (
         4,
         "Network",
         "network",
         "Tools for inspecting network interfaces, connections, and listening ports.",
     ),
-    "linux_mcp_server.tools.storage": (
+    "unix_mcp_server.tools.storage": (
         5,
         "Storage",
         "storage",
         "Tools for inspecting block devices, directories, files, and file contents.",
     ),
-    "linux_mcp_server.tools.run_script": (
+    "unix_mcp_server.tools.run_script": (
         6,
         "Script Execution",
         "script-execution",
@@ -95,7 +95,7 @@ def resolve_ref(schema: dict, defs: dict) -> dict:
     return merged
 
 
-def format_type(schema: dict, defs: dict | None = None) -> str:
+def format_type(schema: dict, defs: dict | None = None) -> str:  # noqa: C901
     """Format a JSON Schema type into a readable string."""
     if defs is None:
         defs = {}
@@ -374,7 +374,7 @@ def generate_page(heading: str, description: str, tools: list) -> str:
 
 async def list_tools():
     """Import the server and retrieve all registered tools."""
-    from linux_mcp_server.server import mcp
+    from unix_mcp_server.server import mcp
 
     # This avoids our filtering middleware, which doesn't like
     # it when we call list_tools without a current session.

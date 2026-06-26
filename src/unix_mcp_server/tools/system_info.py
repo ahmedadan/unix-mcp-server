@@ -7,27 +7,27 @@ from fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.commands import get_command
-from linux_mcp_server.commands import get_command_group
-from linux_mcp_server.models import CpuInfo
-from linux_mcp_server.models import DiskUsage
-from linux_mcp_server.models import SystemInfo
-from linux_mcp_server.models import SystemMemory
-from linux_mcp_server.parsers import parse_cpu_info
-from linux_mcp_server.parsers import parse_df_posix
-from linux_mcp_server.parsers import parse_free_output
-from linux_mcp_server.parsers import parse_macos_cpu_info
-from linux_mcp_server.parsers import parse_macos_memory_info
-from linux_mcp_server.parsers import parse_macos_system_info
-from linux_mcp_server.parsers import parse_mount_fstypes
-from linux_mcp_server.parsers import parse_system_info
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
-from linux_mcp_server.utils.platform import detect_platform
-from linux_mcp_server.utils.platform import Platform
-from linux_mcp_server.utils.types import Host
-from linux_mcp_server.utils.validation import is_successful_output
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.commands import get_command
+from unix_mcp_server.commands import get_command_group
+from unix_mcp_server.models import CpuInfo
+from unix_mcp_server.models import DiskUsage
+from unix_mcp_server.models import SystemInfo
+from unix_mcp_server.models import SystemMemory
+from unix_mcp_server.parsers import parse_cpu_info
+from unix_mcp_server.parsers import parse_df_posix
+from unix_mcp_server.parsers import parse_free_output
+from unix_mcp_server.parsers import parse_macos_cpu_info
+from unix_mcp_server.parsers import parse_macos_memory_info
+from unix_mcp_server.parsers import parse_macos_system_info
+from unix_mcp_server.parsers import parse_mount_fstypes
+from unix_mcp_server.parsers import parse_system_info
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.platform import detect_platform
+from unix_mcp_server.utils.platform import Platform
+from unix_mcp_server.utils.types import Host
+from unix_mcp_server.utils.validation import is_successful_output
 
 
 @mcp.tool(

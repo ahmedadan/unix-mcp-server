@@ -1,6 +1,6 @@
 import pytest
 
-from linux_mcp_server.parsers import parse_cpu_info
+from unix_mcp_server.parsers import parse_cpu_info
 
 
 @pytest.mark.parametrize(

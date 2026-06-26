@@ -7,7 +7,7 @@ import pytest
 
 from fastmcp import exceptions
 
-from linux_mcp_server.utils.platform import Platform
+from unix_mcp_server.utils.platform import Platform
 
 
 @pytest.fixture(autouse=True)
@@ -18,7 +18,7 @@ def _force_linux(mock_platform_linux):
 
 @pytest.fixture
 def mock_execute(mock_execute_with_fallback_for):
-    return mock_execute_with_fallback_for("linux_mcp_server.commands")
+    return mock_execute_with_fallback_for("unix_mcp_server.commands")
 
 
 def create_mock_execute_side_effect(command_responses: dict[str, str | Exception]):
@@ -322,7 +322,7 @@ async def test_get_macos_diagnostics_success(mcp_client, mock_execute, mocker):
     async def detect_macos(host=None):
         return Platform.MACOS
 
-    mocker.patch("linux_mcp_server.tools.system_info.detect_platform", side_effect=detect_macos)
+    mocker.patch("unix_mcp_server.tools.system_info.detect_platform", side_effect=detect_macos)
 
     def run_command(command, **kwargs):
         del kwargs
@@ -345,7 +345,7 @@ async def test_get_macos_diagnostics_includes_updates_when_requested(mcp_client,
     async def detect_macos(host=None):
         return Platform.MACOS
 
-    mocker.patch("linux_mcp_server.tools.system_info.detect_platform", side_effect=detect_macos)
+    mocker.patch("unix_mcp_server.tools.system_info.detect_platform", side_effect=detect_macos)
     mock_execute.return_value = (0, "ok", "")
 
     result = await mcp_client.call_tool("get_macos_diagnostics", {"include_software_updates": True})

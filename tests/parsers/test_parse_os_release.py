@@ -1,6 +1,6 @@
 import textwrap
 
-from linux_mcp_server.parsers import parse_os_release
+from unix_mcp_server.parsers import parse_os_release
 
 
 def test_parse_os_release_empty():

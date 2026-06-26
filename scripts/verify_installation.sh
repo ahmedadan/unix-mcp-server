@@ -20,7 +20,7 @@ verify_server_startup() {
   SERVER_PID=$!
 
   # Wait for log message
-  if timeout 300s grep -q "Running Linux MCP Server" <(tail -f "$log_file"); then
+  if timeout 300s grep -q "Running Unix MCP Server" <(tail -f "$log_file"); then
     echo "$method_name server successfully initialized and logged startup message."
     kill $SERVER_PID
     exit 0
@@ -41,17 +41,17 @@ case "$METHOD" in
   "pip_user")
     echo "Starting pip --user installation QA..."
     pip install . --user
-    verify_server_startup "$HOME/.local/bin/linux-mcp-server" "pip --user"
+    verify_server_startup "$HOME/.local/bin/unix-mcp-server" "pip --user"
     ;;
 
   "uvx_run")
-    verify_server_startup "uvx linux-mcp-server" "uvx run"
+    verify_server_startup "uvx unix-mcp-server" "uvx run"
     ;;
 
   "uv_tool_run")
     echo "Starting uv tool run installation QA..."
-    uv tool install linux-mcp-server
-    verify_server_startup "uv tool run linux-mcp-server" "uv tool run"
+    uv tool install unix-mcp-server
+    verify_server_startup "uv tool run unix-mcp-server" "uv tool run"
     ;;
 
   *)

@@ -21,8 +21,8 @@ wheels/
 *.egg
 
 # Vendored packages
-src/linux_mcp_server/_vendor/*
-!src/linux_mcp_server/_vendor/__init__.py
+src/unix_mcp_server/_vendor/*
+!src/unix_mcp_server/_vendor/__init__.py
 
 # Virtual environments
 .venv/

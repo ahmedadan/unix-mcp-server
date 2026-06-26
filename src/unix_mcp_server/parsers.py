@@ -9,22 +9,22 @@ import re
 
 from pathlib import Path
 
-from linux_mcp_server.models import BlockDevice
-from linux_mcp_server.models import BlockDevices
-from linux_mcp_server.models import CpuInfo
-from linux_mcp_server.models import DiskUsage
-from linux_mcp_server.models import FilesystemInfo
-from linux_mcp_server.models import LaunchdService
-from linux_mcp_server.models import LaunchdServiceStatus
-from linux_mcp_server.models import ListeningPort
-from linux_mcp_server.models import MemoryInfo
-from linux_mcp_server.models import NetworkConnection
-from linux_mcp_server.models import NetworkInterface
-from linux_mcp_server.models import NodeEntry
-from linux_mcp_server.models import ProcessInfo
-from linux_mcp_server.models import SwapInfo
-from linux_mcp_server.models import SystemInfo
-from linux_mcp_server.models import SystemMemory
+from unix_mcp_server.models import BlockDevice
+from unix_mcp_server.models import BlockDevices
+from unix_mcp_server.models import CpuInfo
+from unix_mcp_server.models import DiskUsage
+from unix_mcp_server.models import FilesystemInfo
+from unix_mcp_server.models import LaunchdService
+from unix_mcp_server.models import LaunchdServiceStatus
+from unix_mcp_server.models import ListeningPort
+from unix_mcp_server.models import MemoryInfo
+from unix_mcp_server.models import NetworkConnection
+from unix_mcp_server.models import NetworkInterface
+from unix_mcp_server.models import NodeEntry
+from unix_mcp_server.models import ProcessInfo
+from unix_mcp_server.models import SwapInfo
+from unix_mcp_server.models import SystemInfo
+from unix_mcp_server.models import SystemMemory
 
 
 def parse_ss_connections(stdout: str) -> list[NetworkConnection]:
@@ -670,7 +670,7 @@ def parse_launchctl_print_domain(stdout: str, domain: str) -> list[LaunchdServic
     return services
 
 
-def parse_launchctl_print(stdout: str, label: str) -> LaunchdService:
+def parse_launchctl_print(stdout: str, label: str) -> LaunchdService:  # noqa: C901
     """Parse launchctl print output for detailed service info.
 
     launchctl print output contains key-value pairs like:

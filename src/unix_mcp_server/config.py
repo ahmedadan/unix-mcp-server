@@ -1,4 +1,4 @@
-"""Settings for linux-mcp-server"""
+"""Settings for unix-mcp-server"""
 
 import logging
 import os
@@ -15,11 +15,13 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 from pydantic_settings import SettingsConfigDict
 
-from linux_mcp_server.utils.enum import StrEnum
-from linux_mcp_server.utils.types import UpperCase
+from unix_mcp_server.utils.enum import StrEnum
+from unix_mcp_server.utils.types import UpperCase
 
 
 logger = logging.getLogger(__name__)
+
+ENV_PREFIX = "UNIX_MCP_"
 
 
 class Transport(StrEnum):
@@ -139,17 +141,17 @@ class GatekeeperConfig(BaseSettings):
 
 class Config(BaseSettings):
     # The '_' is required in the env_prefix, otherwise, pydantic would
-    # interpret the prefix as LINUX_MCPLOG_DIR, instead of LINUX_MCP_LOG_DIR
+    # interpret the prefix as UNIX_MCPLOG_DIR, instead of UNIX_MCP_LOG_DIR
     model_config = SettingsConfigDict(
-        env_prefix="LINUX_MCP_",
+        env_prefix=ENV_PREFIX,
         env_nested_delimiter="__",
         env_ignore_empty=True,
         cli_hide_none_type=True,
         cli_implicit_flags=True,
         cli_kebab_case=True,
-        # Only parse CLI args when running linux-mcp-server itself, not when
+        # Only parse CLI args when running unix-mcp-server itself, not when
         # importing the module for other scripts (like eval scripts)
-        cli_parse_args=sys.argv[0].endswith("linux-mcp-server"),
+        cli_parse_args=sys.argv[0].endswith("unix-mcp-server"),
     )
 
     # FIXME: When the next version of pydantic-settings is released, change this
@@ -164,7 +166,7 @@ class Config(BaseSettings):
     path: str = "/mcp"
 
     # Logging configuration
-    log_dir: Path = Path.home() / ".local" / "share" / "linux-mcp-server" / "logs"
+    log_dir: Path = Path.home() / ".local" / "share" / "unix-mcp-server" / "logs"
     log_level: UpperCase = "INFO"
     log_retention_days: int = 10
 
@@ -231,10 +233,10 @@ class Config(BaseSettings):
     @staticmethod
     def handle_deprecated_aliases(data: Any) -> Any:
         if isinstance(data, dict):
-            old_value = os.environ.get("LINUX_MCP_GATEKEEPER_MODEL")
+            old_value = os.environ.get("UNIX_MCP_GATEKEEPER_MODEL")
             if old_value is not None:
                 logger.warning(
-                    "LINUX_MCP_GATEKEEPER_MODEL is deprecated. Please use LINUX_MCP_GATEKEEPER__MODEL instead.",
+                    "UNIX_MCP_GATEKEEPER_MODEL is deprecated. Please use UNIX_MCP_GATEKEEPER__MODEL instead.",
                 )
 
                 gatekeeper_data = data.setdefault("gatekeeper", {})

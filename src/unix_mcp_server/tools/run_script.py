@@ -18,19 +18,19 @@ from mcp.types import ToolAnnotations
 from pydantic import BaseModel
 from pydantic import Field
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.connection.ssh import execute_command
-from linux_mcp_server.gatekeeper import check_run_script
-from linux_mcp_server.gatekeeper import GatekeeperStatus
-from linux_mcp_server.mcp_app import RUN_SCRIPT_APP_URI
-from linux_mcp_server.mcp_app import use_mcp_app_for_client
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
-from linux_mcp_server.utils.types import Host
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.connection.ssh import execute_command
+from unix_mcp_server.gatekeeper import check_run_script
+from unix_mcp_server.gatekeeper import GatekeeperStatus
+from unix_mcp_server.mcp_app import RUN_SCRIPT_APP_URI
+from unix_mcp_server.mcp_app import use_mcp_app_for_client
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.types import Host
 
 
-logger = logging.getLogger("linux-mcp-server")
+logger = logging.getLogger("unix-mcp-server")
 
 ExecutionState = t.Literal[
     "waiting-approval", "success", "failure", "executing", "rejected-user", "rejected-gatekeeper"

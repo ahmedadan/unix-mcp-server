@@ -3,9 +3,9 @@ from pathlib import Path
 import asyncssh
 import pytest
 
-from linux_mcp_server.connection.ssh import SSHConnectionManager
-from linux_mcp_server.execution_context import ExecutionContext
-from linux_mcp_server.execution_context import use_execution_context
+from unix_mcp_server.connection.ssh import SSHConnectionManager
+from unix_mcp_server.execution_context import ExecutionContext
+from unix_mcp_server.execution_context import use_execution_context
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ async def test_get_connection(mock_connection, mock_asyncssh_connect):
 
 
 async def test_get_connection_user_from_config(mocker, mock_asyncssh_connect):
-    mocker.patch("linux_mcp_server.connection.ssh.CONFIG.user", "bobo")
+    mocker.patch("unix_mcp_server.connection.ssh.CONFIG.user", "bobo")
 
     manager = SSHConnectionManager()
     manager._connections.clear()
@@ -163,7 +163,7 @@ async def test_close_connections(mocker, mock_asyncssh_connect):
 
 async def test_get_connection_uses_custom_ssh_key_from_context(mocker, mock_asyncssh_connect):
     """Test get_connection reads ssh_key_path from ExecutionContext."""
-    mocker.patch("linux_mcp_server.connection.ssh.CONFIG.user", "defaultuser")
+    mocker.patch("unix_mcp_server.connection.ssh.CONFIG.user", "defaultuser")
 
     manager = SSHConnectionManager()
     manager._connections.clear()
@@ -180,7 +180,7 @@ async def test_get_connection_uses_custom_ssh_key_from_context(mocker, mock_asyn
 
 async def test_get_connection_uses_custom_username_from_context(mocker, mock_asyncssh_connect):
     """Test get_connection reads ssh_key_user from ExecutionContext."""
-    mocker.patch("linux_mcp_server.connection.ssh.CONFIG.user", "defaultuser")
+    mocker.patch("unix_mcp_server.connection.ssh.CONFIG.user", "defaultuser")
 
     manager = SSHConnectionManager()
     manager._connections.clear()

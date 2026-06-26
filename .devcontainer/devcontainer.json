@@ -1,6 +1,6 @@
 {
     "$schema": "https://raw.githubusercontent.com/devcontainers/spec/refs/heads/main/schemas/devContainer.schema.json",
-    "name": "linux-mcp-server",
+    "name": "unix-mcp-server",
     "build": {
         "dockerfile": "Containerfile",
         "context": "."

@@ -53,10 +53,10 @@ clean:
 	rm -f *.pyz
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 
-ZIPAPP_OUTPUT ?= linux-mcp-server.pyz
+ZIPAPP_OUTPUT ?= unix-mcp-server.pyz
 
 zipapp:
-	uv run --locked shiv . -c linux-mcp-server -o $(ZIPAPP_OUTPUT) -p "/usr/bin/env python3"
+	uv run --locked shiv . -c unix-mcp-server -o $(ZIPAPP_OUTPUT) -p "/usr/bin/env python3"
 
 docs:
 	uv run --locked --group docs mkdocs build

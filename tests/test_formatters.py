@@ -1,19 +1,19 @@
 """Tests for formatters module."""
 
-from linux_mcp_server.formatters import format_disk_usage
-from linux_mcp_server.formatters import format_hardware_info
-from linux_mcp_server.formatters import format_listening_ports
-from linux_mcp_server.formatters import format_network_connections
-from linux_mcp_server.formatters import format_network_interfaces
-from linux_mcp_server.formatters import format_process_detail
-from linux_mcp_server.formatters import format_process_list
-from linux_mcp_server.formatters import format_service_logs
-from linux_mcp_server.formatters import format_service_status
-from linux_mcp_server.formatters import format_services_list
-from linux_mcp_server.models import ListeningPort
-from linux_mcp_server.models import NetworkConnection
-from linux_mcp_server.models import NetworkInterface
-from linux_mcp_server.models import ProcessInfo
+from unix_mcp_server.formatters import format_disk_usage
+from unix_mcp_server.formatters import format_hardware_info
+from unix_mcp_server.formatters import format_listening_ports
+from unix_mcp_server.formatters import format_network_connections
+from unix_mcp_server.formatters import format_network_interfaces
+from unix_mcp_server.formatters import format_process_detail
+from unix_mcp_server.formatters import format_process_list
+from unix_mcp_server.formatters import format_service_logs
+from unix_mcp_server.formatters import format_service_status
+from unix_mcp_server.formatters import format_services_list
+from unix_mcp_server.models import ListeningPort
+from unix_mcp_server.models import NetworkConnection
+from unix_mcp_server.models import NetworkInterface
+from unix_mcp_server.models import ProcessInfo
 
 
 class TestFormatNetworkConnections:

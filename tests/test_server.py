@@ -14,12 +14,12 @@ from fastmcp.exceptions import ToolError
 from fastmcp.server.auth import AccessToken
 from mcp.types import Implementation
 
-from linux_mcp_server.auth_policy import AuthPolicy
-from linux_mcp_server.auth_policy import PolicyAction
-from linux_mcp_server.auth_policy import PolicyRule
-from linux_mcp_server.auth_policy import SSHKeyConfig
-from linux_mcp_server.config import Toolset
-from linux_mcp_server.utils.platform import Platform
+from unix_mcp_server.auth_policy import AuthPolicy
+from unix_mcp_server.auth_policy import PolicyAction
+from unix_mcp_server.auth_policy import PolicyRule
+from unix_mcp_server.auth_policy import SSHKeyConfig
+from unix_mcp_server.config import Toolset
+from unix_mcp_server.utils.platform import Platform
 
 
 FIXED_TOOLS = set(
@@ -79,8 +79,8 @@ async def test_list_tools(toolset: Toolset, mcp_apps: bool, expected: set[str], 
 
 
 async def test_list_tools_with_use_mcp_apps_override(setup_client, mocker):
-    """Test that LINUX_MCP_USE_MCP_APPS turns off detected mcp-apps"""
-    mocker.patch("linux_mcp_server.server.CONFIG.use_mcp_apps", False)
+    """Test that UNIX_MCP_USE_MCP_APPS turns off detected mcp-apps"""
+    mocker.patch("unix_mcp_server.server.CONFIG.use_mcp_apps", False)
     client = await setup_client(toolset=Toolset.RUN_SCRIPT, mcp_apps=True)
     tools = await client.list_tools()
     tool_names = set(tool.name for tool in tools)
@@ -180,28 +180,28 @@ class TestAuthorizationMiddleware:
         # Mock out a single tool to use in the tests
         mock_command = mocker.Mock()
         mock_command.run = mocker.AsyncMock(return_value=(0, FREE_OUTPUT, ""))
-        mocker.patch("linux_mcp_server.tools.system_info.get_command", return_value=mock_command)
-        mocker.patch("linux_mcp_server.tools.system_info.detect_platform", return_value=Platform.LINUX)
+        mocker.patch("unix_mcp_server.tools.system_info.get_command", return_value=mock_command)
+        mocker.patch("unix_mcp_server.tools.system_info.detect_platform", return_value=Platform.LINUX)
 
         def setup_fn(
             transport: Literal["stdio", "http"] = "stdio",
             policy: AuthPolicy | None = None,
             claims: dict[str, Any] | None = None,
         ):
-            mocker.patch("linux_mcp_server.server.CONFIG.transport", transport)
+            mocker.patch("unix_mcp_server.server.CONFIG.transport", transport)
 
             if policy:
-                policy_path = "/etc/linux-mcp-server/auth_policy.json"
+                policy_path = "/etc/unix-mcp-server/auth_policy.json"
             else:
                 policy_path = None
                 policy = AuthPolicy(rules=[])
-            mocker.patch("linux_mcp_server.server.CONFIG.policy_path", policy_path)
-            mocker.patch("linux_mcp_server.auth_policy.get_policy", return_value=policy)
+            mocker.patch("unix_mcp_server.server.CONFIG.policy_path", policy_path)
+            mocker.patch("unix_mcp_server.auth_policy.get_policy", return_value=policy)
 
             if claims is not None:
                 access_token = mocker.Mock(spec=AccessToken)
                 access_token.claims = claims
-                mocker.patch("linux_mcp_server.server.get_access_token", return_value=access_token)
+                mocker.patch("unix_mcp_server.server.get_access_token", return_value=access_token)
 
             return mcp_client
 
@@ -303,7 +303,7 @@ class TestAuthorizationMiddleware:
         client = setup(transport="http")
 
         mocker.patch(
-            "linux_mcp_server.server.evaluate_policy",
+            "unix_mcp_server.server.evaluate_policy",
             return_value=(PolicyAction.LOCAL, None),
         )
 
@@ -317,7 +317,7 @@ class TestAuthorizationMiddleware:
         client = setup(transport="http")
 
         mocker.patch(
-            "linux_mcp_server.server.evaluate_policy",
+            "unix_mcp_server.server.evaluate_policy",
             return_value=(PolicyAction.SSH_DEFAULT, None),
         )
 
@@ -331,7 +331,7 @@ class TestAuthorizationMiddleware:
         client = setup(transport="http")
 
         mocker.patch(
-            "linux_mcp_server.server.evaluate_policy",
+            "unix_mcp_server.server.evaluate_policy",
             return_value=(PolicyAction.SSH_KEY, None),
         )
 
@@ -344,7 +344,7 @@ class CaptureContext:
         self._context = None
 
     async def _execute_with_fallback(self, *_args, **_kwargs):
-        from linux_mcp_server.execution_context import get_execution_context
+        from unix_mcp_server.execution_context import get_execution_context
 
         self._context = get_execution_context()
         return (0, FREE_OUTPUT, "")
@@ -357,14 +357,14 @@ class TestExecutionContextMiddlewareIntegration:
     @pytest.fixture
     def capture_context(self, mocker):
         capture = CaptureContext()
-        mocker.patch("linux_mcp_server.commands.execute_with_fallback", side_effect=capture._execute_with_fallback)
-        mocker.patch("linux_mcp_server.tools.system_info.detect_platform", return_value=Platform.LINUX)
+        mocker.patch("unix_mcp_server.commands.execute_with_fallback", side_effect=capture._execute_with_fallback)
+        mocker.patch("unix_mcp_server.tools.system_info.detect_platform", return_value=Platform.LINUX)
         return capture
 
     async def test_stdio_without_policy_allows_all(self, mcp_client, mocker, capture_context):
         """Verify stdio without policy sets ExecutionContext with allow_local=True, allow_ssh_default=True."""
-        mocker.patch("linux_mcp_server.server.CONFIG.transport", "stdio")
-        mocker.patch("linux_mcp_server.server.CONFIG.policy_path", None)
+        mocker.patch("unix_mcp_server.server.CONFIG.transport", "stdio")
+        mocker.patch("unix_mcp_server.server.CONFIG.policy_path", None)
 
         await mcp_client.call_tool("get_memory_information")
 
@@ -375,10 +375,10 @@ class TestExecutionContextMiddlewareIntegration:
 
     async def test_local_policy_sets_local_context(self, mcp_client, mocker, capture_context):
         """Verify LOCAL policy action sets ExecutionContext with allow_local=True only."""
-        mocker.patch("linux_mcp_server.server.CONFIG.transport", "streamable-http")
-        mocker.patch("linux_mcp_server.server.CONFIG.policy_path", "/etc/policy.json")
+        mocker.patch("unix_mcp_server.server.CONFIG.transport", "streamable-http")
+        mocker.patch("unix_mcp_server.server.CONFIG.policy_path", "/etc/policy.json")
         mocker.patch(
-            "linux_mcp_server.auth_policy.get_policy",
+            "unix_mcp_server.auth_policy.get_policy",
             return_value=AuthPolicy(
                 rules=[PolicyRule(host="localhost", tools=["@fixed"], all_users=True, action=PolicyAction.LOCAL)]
             ),
@@ -394,10 +394,10 @@ class TestExecutionContextMiddlewareIntegration:
 
     async def test_ssh_default_policy_sets_ssh_context(self, mcp_client, mocker, capture_context):
         """Verify SSH_DEFAULT policy action sets ExecutionContext with allow_ssh_default=True."""
-        mocker.patch("linux_mcp_server.server.CONFIG.transport", "streamable-http")
-        mocker.patch("linux_mcp_server.server.CONFIG.policy_path", "/etc/policy.json")
+        mocker.patch("unix_mcp_server.server.CONFIG.transport", "streamable-http")
+        mocker.patch("unix_mcp_server.server.CONFIG.policy_path", "/etc/policy.json")
         mocker.patch(
-            "linux_mcp_server.auth_policy.get_policy",
+            "unix_mcp_server.auth_policy.get_policy",
             return_value=AuthPolicy(
                 rules=[
                     PolicyRule(
@@ -422,10 +422,10 @@ class TestExecutionContextMiddlewareIntegration:
         """Verify SSH_KEY policy action sets ExecutionContext with ssh_key_path and ssh_key_user."""
         from pathlib import Path
 
-        mocker.patch("linux_mcp_server.server.CONFIG.transport", "streamable-http")
-        mocker.patch("linux_mcp_server.server.CONFIG.policy_path", "/etc/policy.json")
+        mocker.patch("unix_mcp_server.server.CONFIG.transport", "streamable-http")
+        mocker.patch("unix_mcp_server.server.CONFIG.policy_path", "/etc/policy.json")
         mocker.patch(
-            "linux_mcp_server.auth_policy.get_policy",
+            "unix_mcp_server.auth_policy.get_policy",
             return_value=AuthPolicy(
                 rules=[
                     PolicyRule(

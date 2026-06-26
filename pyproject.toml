@@ -3,8 +3,8 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "linux-mcp-server"
-description = "MCP server for read-only Linux system administration, diagnostics, and troubleshooting"
+name = "unix-mcp-server"
+description = "MCP server for read-only Unix-like system administration, diagnostics, and troubleshooting"
 authors = [
     { name = "RHEL Lightspeed" }
 ]
@@ -51,12 +51,12 @@ gssapi = ["gssapi >=1.11.1"]
 gcp = ["google-cloud-aiplatform>=1.147.0"]
 
 [project.urls]
-"Source code" = "https://github.com/rhel-lightspeed/linux-mcp-server"
-"Bug Tracker" = "https://github.com/rhel-lightspeed/linux-mcp-server/issues"
-"Documentation" = "https://rhel-lightspeed.github.io/linux-mcp-server/"
+"Source code" = "https://github.com/rhel-lightspeed/unix-mcp-server"
+"Bug Tracker" = "https://github.com/rhel-lightspeed/unix-mcp-server/issues"
+"Documentation" = "https://rhel-lightspeed.github.io/unix-mcp-server/"
 
 [project.scripts]
-linux-mcp-server = "linux_mcp_server.__main__:cli"
+unix-mcp-server = "unix_mcp_server.__main__:cli"
 
 [dependency-groups]
 dev = [
@@ -87,7 +87,7 @@ docs = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/linux_mcp_server"]
+packages = ["src/unix_mcp_server"]
 
 [tool.hatch.version]
 source = "vcs"
@@ -118,10 +118,10 @@ data_file = "coverage/.data"
 source = [
     "src",
     "tests",
-    "src/linux_mcp_server/_vendor/__init__.py",
+    "src/unix_mcp_server/_vendor/__init__.py",
 ]
 omit = [
-    "src/linux_mcp_server/_vendor/*/*",
+    "src/unix_mcp_server/_vendor/*/*",
     ".venv/*"  # VS Code is including these files in reports for an unknown reason
 ]
 
@@ -164,7 +164,7 @@ include = [
     "tests",
 ]
 ignore = [
-    "src/linux_mcp_server/_vendor/*/*"
+    "src/unix_mcp_server/_vendor/*/*"
 ]
 pythonVersion = "3.10"
 
@@ -204,7 +204,7 @@ order-by-type = false
 
 # Include the bundled mcp app html file
 [tool.hatch.build.targets.wheel.force-include]
-"mcp-app/dist" = "linux_mcp_server/ui_resources"
+"mcp-app/dist" = "unix_mcp_server/ui_resources"
 
 # Force hatch to pick up the bundled app that is git-ignored
 [tool.hatch.build]

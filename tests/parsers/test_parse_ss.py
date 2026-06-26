@@ -2,8 +2,8 @@ import textwrap
 
 import pytest
 
-from linux_mcp_server.parsers import parse_ss_connections
-from linux_mcp_server.parsers import parse_ss_listening
+from unix_mcp_server.parsers import parse_ss_connections
+from unix_mcp_server.parsers import parse_ss_listening
 
 
 @pytest.mark.parametrize(

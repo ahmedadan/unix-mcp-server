@@ -5,17 +5,17 @@ import typing as t
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.commands import get_command
-from linux_mcp_server.formatters import format_process_detail
-from linux_mcp_server.formatters import format_process_list
-from linux_mcp_server.parsers import parse_proc_status
-from linux_mcp_server.parsers import parse_ps_output
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
-from linux_mcp_server.utils.platform import detect_platform
-from linux_mcp_server.utils.types import Host
-from linux_mcp_server.utils.validation import is_successful_output
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.commands import get_command
+from unix_mcp_server.formatters import format_process_detail
+from unix_mcp_server.formatters import format_process_list
+from unix_mcp_server.parsers import parse_proc_status
+from unix_mcp_server.parsers import parse_ps_output
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.platform import detect_platform
+from unix_mcp_server.utils.types import Host
+from unix_mcp_server.utils.validation import is_successful_output
 
 
 @mcp.tool(

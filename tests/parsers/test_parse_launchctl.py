@@ -2,12 +2,12 @@
 
 import textwrap
 
-from linux_mcp_server.models import LaunchdService
-from linux_mcp_server.models import LaunchdServiceStatus
-from linux_mcp_server.parsers import parse_launchctl_list
-from linux_mcp_server.parsers import parse_launchctl_print
-from linux_mcp_server.parsers import parse_launchctl_print_domain
-from linux_mcp_server.parsers import parse_launchd_service_count
+from unix_mcp_server.models import LaunchdService
+from unix_mcp_server.models import LaunchdServiceStatus
+from unix_mcp_server.parsers import parse_launchctl_list
+from unix_mcp_server.parsers import parse_launchctl_print
+from unix_mcp_server.parsers import parse_launchctl_print_domain
+from unix_mcp_server.parsers import parse_launchd_service_count
 
 
 class TestParseLaunchctlList:

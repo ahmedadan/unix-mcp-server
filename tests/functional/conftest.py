@@ -1,4 +1,4 @@
-# Copyright Contributors to the linux-mcp-server project
+# Copyright Contributors to the unix-mcp-server project
 # SPDX-License-Identifier: Apache-2.0
 import asyncio
 import contextlib
@@ -15,9 +15,9 @@ from utils.shell import shell
 
 
 # --- Default configuration ---
-SERVER_COMMAND = "linux-mcp-server"
+SERVER_COMMAND = "unix-mcp-server"
 SERVER_ARGS = []
-DEFAULT_SERVER_ENV = {"LINUX_MCP_LOG_LEVEL": "INFO"}
+DEFAULT_SERVER_ENV = {"UNIX_MCP_LOG_LEVEL": "INFO"}
 
 
 @contextlib.asynccontextmanager

@@ -1,6 +1,6 @@
 import textwrap
 
-from linux_mcp_server.parsers import parse_ip_brief
+from unix_mcp_server.parsers import parse_ip_brief
 
 
 def test_parse_ip_brief_empty():

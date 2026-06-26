@@ -2,24 +2,24 @@ import pytest
 
 from pydantic import SecretStr
 
-from linux_mcp_server.auth import create_auth_provider
-from linux_mcp_server.config import AuthConfig
-from linux_mcp_server.config import AuthProvider
-from linux_mcp_server.config import GitHubAuthConfig
-from linux_mcp_server.config import GoogleAuthConfig
-from linux_mcp_server.config import IntrospectionAuthConfig
-from linux_mcp_server.config import JWTAuthConfig
+from unix_mcp_server.auth import create_auth_provider
+from unix_mcp_server.config import AuthConfig
+from unix_mcp_server.config import AuthProvider
+from unix_mcp_server.config import GitHubAuthConfig
+from unix_mcp_server.config import GoogleAuthConfig
+from unix_mcp_server.config import IntrospectionAuthConfig
+from unix_mcp_server.config import JWTAuthConfig
 
 
 class TestCreateAuthProvider:
     def test_no_auth_config_returns_none(self, mocker):
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=None, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=None, host="localhost", port=8000)
         provider = create_auth_provider()
         assert provider is None
 
     def test_no_provider_selected_returns_none(self, mocker):
         auth_config = AuthConfig(provider=None)
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
         provider = create_auth_provider()
         assert provider is None
 
@@ -32,7 +32,7 @@ class TestCreateAuthProvider:
             provider=AuthProvider.GOOGLE,
             google=google_config,
         )
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
 
         provider = create_auth_provider()
         assert provider is not None
@@ -46,7 +46,7 @@ class TestCreateAuthProvider:
             provider=AuthProvider.GOOGLE,
             google=None,
         )
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
 
         with pytest.raises(ValueError, match="Google auth provider selected"):
             create_auth_provider()
@@ -60,7 +60,7 @@ class TestCreateAuthProvider:
             provider=AuthProvider.GITHUB,
             github=github_config,
         )
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
 
         provider = create_auth_provider()
         assert provider is not None
@@ -74,7 +74,7 @@ class TestCreateAuthProvider:
             provider=AuthProvider.GITHUB,
             github=None,
         )
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
 
         with pytest.raises(ValueError, match="GitHub auth provider selected"):
             create_auth_provider()
@@ -89,7 +89,7 @@ class TestCreateAuthProvider:
             provider=AuthProvider.JWT,
             jwt=jwt_config,
         )
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
 
         provider = create_auth_provider()
         assert provider is not None
@@ -101,7 +101,7 @@ class TestCreateAuthProvider:
             provider=AuthProvider.JWT,
             jwt=None,
         )
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
 
         with pytest.raises(ValueError, match="JWT auth provider selected"):
             create_auth_provider()
@@ -118,7 +118,7 @@ class TestCreateAuthProvider:
             provider=AuthProvider.INTROSPECTION,
             introspection=introspection_config,
         )
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
 
         provider = create_auth_provider()
         assert provider is not None
@@ -129,7 +129,7 @@ class TestCreateAuthProvider:
             provider=AuthProvider.INTROSPECTION,
             introspection=None,
         )
-        mocker.patch("linux_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
+        mocker.patch("unix_mcp_server.auth.CONFIG", auth=auth_config, host="localhost", port=8000)
 
-        with pytest.raises(ValueError, match="LINUX_MCP_AUTH__INTROSPECTION__"):
+        with pytest.raises(ValueError, match="UNIX_MCP_AUTH__INTROSPECTION__"):
             create_auth_provider()

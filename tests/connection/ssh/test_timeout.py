@@ -7,8 +7,8 @@ import pytest
 
 from asyncssh import SSHClientConnection
 
-from linux_mcp_server.connection.ssh import _execute_local
-from linux_mcp_server.connection.ssh import SSHConnectionManager
+from unix_mcp_server.connection.ssh import _execute_local
+from unix_mcp_server.connection.ssh import SSHConnectionManager
 
 
 def _make_success_mock():
@@ -82,8 +82,8 @@ async def test_timeout_behavior(
     expectation,
 ):
     """Test timeout parameter passing and error handling."""
-    mocker.patch("linux_mcp_server.connection.ssh.CONFIG.command_timeout", global_timeout)
-    mocker.patch("linux_mcp_server.connection.ssh.get_remote_bin_path", return_value=("/usr/bin/cmd"))
+    mocker.patch("unix_mcp_server.connection.ssh.CONFIG.command_timeout", global_timeout)
+    mocker.patch("unix_mcp_server.connection.ssh.get_remote_bin_path", return_value=("/usr/bin/cmd"))
     mock_ssh_connection.run = mock_run_factory()
 
     with expectation:
@@ -103,7 +103,7 @@ async def test_timeout_behavior(
 async def test_timeout_error_contains_context(mocker, ssh_manager, mock_ssh_connection):
     """Test that timeout error message includes command, host, and user context."""
     mock_ssh_connection.run = _make_timeout_mock()
-    mocker.patch("linux_mcp_server.connection.ssh.get_remote_bin_path", return_value=("/usr/bin/mycommand"))
+    mocker.patch("unix_mcp_server.connection.ssh.get_remote_bin_path", return_value=("/usr/bin/mycommand"))
 
     with pytest.raises(ConnectionError) as exc_info:
         await ssh_manager.execute_remote(["mycommand", "arg1"], "myhost.example.com", timeout=5)
@@ -120,8 +120,8 @@ class TestLocalTimeout:
 
     async def test_local_command_completes_within_timeout(self, mocker):
         """Local commands that finish before the timeout succeed normally."""
-        mocker.patch("linux_mcp_server.connection.ssh.CONFIG.command_timeout", 30)
-        mocker.patch("linux_mcp_server.connection.ssh.get_bin_path", return_value="/bin/echo")
+        mocker.patch("unix_mcp_server.connection.ssh.CONFIG.command_timeout", 30)
+        mocker.patch("unix_mcp_server.connection.ssh.get_bin_path", return_value="/bin/echo")
 
         returncode, stdout, stderr = await _execute_local(["/bin/echo", "hello"])
 
@@ -131,16 +131,16 @@ class TestLocalTimeout:
 
     async def test_local_command_timeout_raises_timeout_error(self, mocker):
         """Local commands exceeding the timeout raise TimeoutError."""
-        mocker.patch("linux_mcp_server.connection.ssh.CONFIG.command_timeout", 1)
-        mocker.patch("linux_mcp_server.connection.ssh.get_bin_path", return_value="/bin/sleep")
+        mocker.patch("unix_mcp_server.connection.ssh.CONFIG.command_timeout", 1)
+        mocker.patch("unix_mcp_server.connection.ssh.get_bin_path", return_value="/bin/sleep")
 
         with pytest.raises(TimeoutError, match="Command timed out after 1s on localhost"):
             await _execute_local(["/bin/sleep", "60"])
 
     async def test_local_timeout_error_contains_command(self, mocker):
         """Timeout error message includes the command that timed out."""
-        mocker.patch("linux_mcp_server.connection.ssh.CONFIG.command_timeout", 1)
-        mocker.patch("linux_mcp_server.connection.ssh.get_bin_path", return_value="/bin/sleep")
+        mocker.patch("unix_mcp_server.connection.ssh.CONFIG.command_timeout", 1)
+        mocker.patch("unix_mcp_server.connection.ssh.get_bin_path", return_value="/bin/sleep")
 
         with pytest.raises(TimeoutError) as exc_info:
             await _execute_local(["/bin/sleep", "60"])

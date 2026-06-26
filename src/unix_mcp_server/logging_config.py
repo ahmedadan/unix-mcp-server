@@ -1,4 +1,4 @@
-"""Centralized logging configuration for Linux MCP Server.
+"""Centralized logging configuration for Unix MCP Server.
 
 Simplified logging setup with standard Python logging infrastructure.
 Supports structured logging with extra fields for audit and diagnostic purposes.
@@ -8,7 +8,7 @@ import json
 import logging
 import logging.handlers
 
-from linux_mcp_server.config import CONFIG
+from unix_mcp_server.config import CONFIG
 
 
 def get_log_level() -> int:

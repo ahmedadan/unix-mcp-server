@@ -1,5 +1,5 @@
-from linux_mcp_server.toolset import get_toolset
-from linux_mcp_server.toolset import Toolset
+from unix_mcp_server.toolset import get_toolset
+from unix_mcp_server.toolset import Toolset
 
 
 class TestToolset:

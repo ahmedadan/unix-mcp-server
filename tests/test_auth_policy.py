@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from linux_mcp_server.auth_policy import AuthPolicy
-from linux_mcp_server.auth_policy import evaluate_policy
-from linux_mcp_server.auth_policy import get_policy
-from linux_mcp_server.auth_policy import PolicyAction
-from linux_mcp_server.auth_policy import PolicyRule
-from linux_mcp_server.auth_policy import SSHKeyConfig
+from unix_mcp_server.auth_policy import AuthPolicy
+from unix_mcp_server.auth_policy import evaluate_policy
+from unix_mcp_server.auth_policy import get_policy
+from unix_mcp_server.auth_policy import PolicyAction
+from unix_mcp_server.auth_policy import PolicyRule
+from unix_mcp_server.auth_policy import SSHKeyConfig
 
 
 class TestSSHKeyConfig:
@@ -306,7 +306,7 @@ rules:
 
 class TestGetPolicy:
     def test_no_policy_path_returns_empty(self, mocker):
-        mocker.patch("linux_mcp_server.auth_policy.CONFIG", policy_path=None)
+        mocker.patch("unix_mcp_server.auth_policy.CONFIG", policy_path=None)
         # Clear the cache
         get_policy.cache_clear()
 
@@ -328,7 +328,7 @@ rules:
             path = Path(f.name)
 
         try:
-            mocker.patch("linux_mcp_server.auth_policy.CONFIG", policy_path=path)
+            mocker.patch("unix_mcp_server.auth_policy.CONFIG", policy_path=path)
             get_policy.cache_clear()
 
             policy = get_policy()
@@ -342,7 +342,7 @@ class TestEvaluatePolicy:
         # Mock get_policy to return a specific policy
         mock_policy = mocker.Mock(spec=AuthPolicy)
         mock_policy.evaluate.return_value = (PolicyAction.SSH_DEFAULT, None, False)
-        mocker.patch("linux_mcp_server.auth_policy.get_policy", return_value=mock_policy)
+        mocker.patch("unix_mcp_server.auth_policy.get_policy", return_value=mock_policy)
 
         # Create mock Tool object
         mock_tool = mocker.Mock()

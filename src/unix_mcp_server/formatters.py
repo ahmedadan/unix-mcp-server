@@ -6,13 +6,13 @@ human-readable strings for tool output.
 
 from datetime import datetime
 
-from linux_mcp_server.models import LaunchdService
-from linux_mcp_server.models import ListeningPort
-from linux_mcp_server.models import NetworkConnection
-from linux_mcp_server.models import NetworkInterface
-from linux_mcp_server.models import NodeEntry
-from linux_mcp_server.models import ProcessInfo
-from linux_mcp_server.utils import format_bytes
+from unix_mcp_server.models import LaunchdService
+from unix_mcp_server.models import ListeningPort
+from unix_mcp_server.models import NetworkConnection
+from unix_mcp_server.models import NetworkInterface
+from unix_mcp_server.models import NodeEntry
+from unix_mcp_server.models import ProcessInfo
+from unix_mcp_server.utils import format_bytes
 
 
 def format_network_connections(

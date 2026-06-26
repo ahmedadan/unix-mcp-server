@@ -11,26 +11,26 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 from pydantic.functional_validators import BeforeValidator
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.commands import CommandSpec
-from linux_mcp_server.commands import get_command
-from linux_mcp_server.config import CONFIG
-from linux_mcp_server.models import BlockDevices
-from linux_mcp_server.models import NodeEntry
-from linux_mcp_server.models import StorageNodes
-from linux_mcp_server.parsers import enrich_block_device_with_info
-from linux_mcp_server.parsers import parse_directory_listing
-from linux_mcp_server.parsers import parse_diskutil_plist
-from linux_mcp_server.parsers import parse_file_listing
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils import format_bytes
-from linux_mcp_server.utils import StrEnum
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
-from linux_mcp_server.utils.platform import detect_platform
-from linux_mcp_server.utils.platform import Platform
-from linux_mcp_server.utils.types import Host
-from linux_mcp_server.utils.validation import is_successful_output
-from linux_mcp_server.utils.validation import validate_path
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.commands import CommandSpec
+from unix_mcp_server.commands import get_command
+from unix_mcp_server.config import CONFIG
+from unix_mcp_server.models import BlockDevices
+from unix_mcp_server.models import NodeEntry
+from unix_mcp_server.models import StorageNodes
+from unix_mcp_server.parsers import enrich_block_device_with_info
+from unix_mcp_server.parsers import parse_directory_listing
+from unix_mcp_server.parsers import parse_diskutil_plist
+from unix_mcp_server.parsers import parse_file_listing
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils import format_bytes
+from unix_mcp_server.utils import StrEnum
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.platform import detect_platform
+from unix_mcp_server.utils.platform import Platform
+from unix_mcp_server.utils.types import Host
+from unix_mcp_server.utils.validation import is_successful_output
+from unix_mcp_server.utils.validation import validate_path
 
 
 class OrderBy(StrEnum):

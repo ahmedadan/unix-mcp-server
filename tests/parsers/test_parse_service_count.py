@@ -2,7 +2,7 @@ import textwrap
 
 import pytest
 
-from linux_mcp_server.parsers import parse_service_count
+from unix_mcp_server.parsers import parse_service_count
 
 
 @pytest.mark.parametrize(

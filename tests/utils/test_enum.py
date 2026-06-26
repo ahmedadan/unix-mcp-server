@@ -1,6 +1,6 @@
 import pytest
 
-from linux_mcp_server.utils.enum import StrEnum
+from unix_mcp_server.utils.enum import StrEnum
 
 
 @pytest.fixture

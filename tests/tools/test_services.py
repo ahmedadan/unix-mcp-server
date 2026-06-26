@@ -10,7 +10,7 @@ class TestMacOSServices:
         self, mocker, mock_platform_macos, mock_execute_with_fallback, mcp_client
     ):
         mocker.patch(
-            "linux_mcp_server.connection.ssh.execute_with_fallback",
+            "unix_mcp_server.connection.ssh.execute_with_fallback",
             autospec=True,
             return_value=(0, "501\n", ""),
         )
@@ -41,7 +41,7 @@ class TestMacOSServices:
         self, mocker, mock_platform_macos, mock_execute_with_fallback, mcp_client
     ):
         mocker.patch(
-            "linux_mcp_server.connection.ssh.execute_with_fallback",
+            "unix_mcp_server.connection.ssh.execute_with_fallback",
             autospec=True,
             return_value=(0, "501\n", ""),
         )
@@ -84,7 +84,7 @@ class TestMacOSServices:
         self, mocker, mock_platform_macos, mock_execute_with_fallback, mcp_client
     ):
         mocker.patch(
-            "linux_mcp_server.connection.ssh.execute_with_fallback",
+            "unix_mcp_server.connection.ssh.execute_with_fallback",
             autospec=True,
             return_value=(0, "501\n", ""),
         )

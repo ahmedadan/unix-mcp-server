@@ -2,7 +2,7 @@
 
 import pytest
 
-from linux_mcp_server.server import mcp
+from unix_mcp_server.server import mcp
 
 
 class TestToolSchemaExamples:

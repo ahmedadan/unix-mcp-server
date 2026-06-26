@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from linux_mcp_server.utils.validation import is_empty_output
-from linux_mcp_server.utils.validation import is_successful_output
-from linux_mcp_server.utils.validation import PathValidationError
-from linux_mcp_server.utils.validation import validate_path
+from unix_mcp_server.utils.validation import is_empty_output
+from unix_mcp_server.utils.validation import is_successful_output
+from unix_mcp_server.utils.validation import PathValidationError
+from unix_mcp_server.utils.validation import validate_path
 
 
 class TestIsEmptyOutput:
