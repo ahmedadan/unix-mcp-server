@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Solutions for common issues when installing and using the Linux MCP Server.
+Solutions for common issues when installing and using the Unix MCP Server.
 
 **Quick Links**
 
@@ -29,11 +29,11 @@ npm install -g @modelcontextprotocol/inspector
 
 ```bash
 # For uv-installed version
-mcp-inspector linux-mcp-server
+mcp-inspector unix-mcp-server
 
 # For development version
-cd /path/to/linux-mcp-server
-mcp-inspector uv run linux-mcp-server
+cd /path/to/unix-mcp-server
+mcp-inspector uv run unix-mcp-server
 ```
 
 The inspector provides a web UI where you can:
@@ -60,7 +60,7 @@ The inspector provides a web UI where you can:
    sudo usermod -a -G systemd-journal $USER
    ```
 2. Log out and log back in for group changes to take effect
-3. Only whitelist log files that the user can read in `LINUX_MCP_ALLOWED_LOG_PATHS`
+3. Only whitelist log files that the user can read in `UNIX_MCP_ALLOWED_LOG_PATHS`
 
 ### "Permission denied" when reading a local application log file
 
@@ -70,11 +70,11 @@ The inspector provides a web UI where you can:
 
 1. Verify the current user is the owner of the log directory:
    ```bash
-   ls -ld /home/$USER/.local/share/linux-mcp-server/logs
+   ls -ld /home/$USER/.local/share/unix-mcp-server/logs
    ```
 2. If the owner is not $USER (e.g., if it shows root or a different User ID), reclaim the folder ownership:
    ```bash
-   sudo chown -R $USER:$USER /home/$USER/.local/share/linux-mcp-server/logs
+   sudo chown -R $USER:$USER /home/$USER/.local/share/unix-mcp-server/logs
    ```
 
 ### Claude Desktop doesn't show the MCP server
@@ -116,9 +116,9 @@ Common causes:
 
 4. **For containers, verify key ownership:**
    ```bash
-   ls -la ~/.local/share/linux-mcp-server/id_*
+   ls -la ~/.local/share/unix-mcp-server/id_*
    # Should be owned by UID 1001
-   sudo chown 1001:1001 ~/.local/share/linux-mcp-server/id_ed25519
+   sudo chown 1001:1001 ~/.local/share/unix-mcp-server/id_ed25519
    ```
 
 ### "Host key verification failed"
@@ -136,7 +136,7 @@ Common causes:
 2. **Or disable host key verification (less secure):**
    ```json
    "env": {
-     "LINUX_MCP_VERIFY_HOST_KEYS": "False"
+     "UNIX_MCP_VERIFY_HOST_KEYS": "False"
    }
    ```
 
@@ -157,7 +157,7 @@ See [SSH Configuration](ssh.md#managing-host-keys) for more details on host key 
 2. **Increase timeout in client config:**
    ```json
    "env": {
-     "LINUX_MCP_COMMAND_TIMEOUT": "60"
+     "UNIX_MCP_COMMAND_TIMEOUT": "60"
    }
    ```
 
@@ -179,7 +179,7 @@ See [SSH Configuration](ssh.md#managing-host-keys) for more details on host key 
    ssh-keygen -t ed25519 -C "your_email@example.com"
    ```
 
-3. **Verify `LINUX_MCP_SSH_KEY_PATH` points to correct file.**
+3. **Verify `UNIX_MCP_SSH_KEY_PATH` points to correct file.**
 
 ---
 
@@ -203,11 +203,11 @@ macOS targets use launchd instead of systemd and the unified logging system inst
 
 ## Getting Additional Help
 
-1. **Check logs:** Server logs in `~/.local/share/linux-mcp-server/logs/` (see [Debug Logging](debugging.md))
-2. **Enable debug:** Set `"LINUX_MCP_LOG_LEVEL": "DEBUG"` in config, restart your MCP client
+1. **Check logs:** Server logs in `~/.local/share/unix-mcp-server/logs/` (see [Debug Logging](debugging.md))
+2. **Enable debug:** Set `"UNIX_MCP_LOG_LEVEL": "DEBUG"` in config, restart your MCP client
 3. **Test with MCP Inspector:** Isolate whether issue is with server or client
 4. **Run the MCP server manually:** Make sure the MCP server does not crash upon start and is able to receive messages.
-5. **Open an issue:** https://github.com/rhel-lightspeed/linux-mcp-server/issues
+5. **Open an issue:** https://github.com/rhel-lightspeed/unix-mcp-server/issues
    - Include:
      - Your OS and version
      - Python version

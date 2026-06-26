@@ -1,20 +1,20 @@
 # Configuration Reference
 
-The Linux MCP Server is configured through command line options or environment variables. Environment variables use a `LINUX_MCP_` prefix. For example, `--log-level` corresponds to `LINUX_MCP_LOG_LEVEL`.
+The Unix MCP Server is configured through command line options or environment variables. Environment variables use a `UNIX_MCP_` prefix. For example, `--log-level` corresponds to `UNIX_MCP_LOG_LEVEL`.
 
 !!! note "Precedence"
     Command line options take precedence over environment variables. For MCP client configurations (Claude Desktop, Cursor, etc.), you typically use environment variables in the config file rather than command line arguments, but either will work.
 
-To see available options, run `linux-mcp-server --help`.
+To see available options, run `unix-mcp-server --help`.
 
 ## Transport Settings
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--transport`<br>`LINUX_MCP_TRANSPORT` | `stdio` | Transport type: `stdio` or `http` |
-| `--host`<br>`LINUX_MCP_HOST` | `127.0.0.1` | Host address for HTTP transport |
-| `--port`<br>`LINUX_MCP_PORT` | `8000` | Port number for HTTP transport |
-| `--path`<br>`LINUX_MCP_PATH` | `/mcp` | Path for HTTP transport |
+| `--transport`<br>`UNIX_MCP_TRANSPORT` | `stdio` | Transport type: `stdio` or `http` |
+| `--host`<br>`UNIX_MCP_HOST` | `127.0.0.1` | Host address for HTTP transport |
+| `--port`<br>`UNIX_MCP_PORT` | `8000` | Port number for HTTP transport |
+| `--path`<br>`UNIX_MCP_PATH` | `/mcp` | Path for HTTP transport |
 
 !!! warning "HTTP Transport Security"
     The HTTP transport does not currently have authentication. It should not be used in production or on untrusted networks.
@@ -26,18 +26,18 @@ To see available options, run `linux-mcp-server --help`.
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--user`<br>`LINUX_MCP_USER` | *(empty)* | Default username for SSH connections |
-| `--ssh-key-path`<br>`LINUX_MCP_SSH_KEY_PATH` | *(none)* | Path to SSH private key file |
-| `--key-passphrase`<br>`LINUX_MCP_KEY_PASSPHRASE` | *(empty)* | Passphrase for encrypted SSH key |
-| `--search-for-ssh-key`<br>`LINUX_MCP_SEARCH_FOR_SSH_KEY` | `False` | Auto-discover SSH keys in `~/.ssh` |
-| `--command-timeout`<br>`LINUX_MCP_COMMAND_TIMEOUT` | `30` | Local and remote command timeout in seconds |
+| `--user`<br>`UNIX_MCP_USER` | *(empty)* | Default username for SSH connections |
+| `--ssh-key-path`<br>`UNIX_MCP_SSH_KEY_PATH` | *(none)* | Path to SSH private key file |
+| `--key-passphrase`<br>`UNIX_MCP_KEY_PASSPHRASE` | *(empty)* | Passphrase for encrypted SSH key |
+| `--search-for-ssh-key`<br>`UNIX_MCP_SEARCH_FOR_SSH_KEY` | `False` | Auto-discover SSH keys in `~/.ssh` |
+| `--command-timeout`<br>`UNIX_MCP_COMMAND_TIMEOUT` | `30` | Local and remote command timeout in seconds |
 
 ## SSH Security Settings
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--verify-host-keys` / `--no-verify-host-keys`<br>`LINUX_MCP_VERIFY_HOST_KEYS` | `True` | Verify remote host identity via known_hosts |
-| `--known-hosts-path`<br>`LINUX_MCP_KNOWN_HOSTS_PATH` | *(none)* | Custom path to known_hosts file |
+| `--verify-host-keys` / `--no-verify-host-keys`<br>`UNIX_MCP_VERIFY_HOST_KEYS` | `True` | Verify remote host identity via known_hosts |
+| `--known-hosts-path`<br>`UNIX_MCP_KNOWN_HOSTS_PATH` | *(none)* | Custom path to known_hosts file |
 
 See [SSH Configuration](ssh.md) for details on setting up SSH connections and managing host keys.
 
@@ -45,34 +45,34 @@ See [SSH Configuration](ssh.md) for details on setting up SSH connections and ma
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--toolset`<br>`LINUX_MCP_TOOLSET` | `fixed` | Toolset: `fixed`, `run_script`, or `both` |
-| `--allowed-log-paths`<br>`LINUX_MCP_ALLOWED_LOG_PATHS` | *(none)* | Comma-separated allowlist of log file paths for `read_log_file` |
-| `--max-file-read-bytes`<br>`LINUX_MCP_MAX_FILE_READ_BYTES` | `1048576` | Maximum bytes `read_file` may return |
+| `--toolset`<br>`UNIX_MCP_TOOLSET` | `fixed` | Toolset: `fixed`, `run_script`, or `both` |
+| `--allowed-log-paths`<br>`UNIX_MCP_ALLOWED_LOG_PATHS` | *(none)* | Comma-separated allowlist of log file paths for `read_log_file` |
+| `--max-file-read-bytes`<br>`UNIX_MCP_MAX_FILE_READ_BYTES` | `1048576` | Maximum bytes `read_file` may return |
 
 See [Guarded Command Execution](guarded-command-execution.md) for details on the `run_script` toolset.
 
 ## Guarded Command Execution Settings
 
-These are used when `LINUX_MCP_TOOLSET` is set to `run_script` or `both`.
+These are used when `UNIX_MCP_TOOLSET` is set to `run_script` or `both`.
 
 | Option / Env Var | Default | Description |
 | ---------------- | ------- | ----------- |
-| `--always-confirm-scripts` / `--no-always-confirm-scripts`<br>`LINUX_MCP_ALWAYS_CONFIRM_SCRIPTS` | `False` | All scripts must be confirmed by the user |
-| `--gatekeeper.model`<br>`LINUX_MCP_GATEKEEPER__MODEL` | _(none)_ | Required: [LiteLLM model name](https://docs.litellm.ai/docs/providers) to use |
-| `--gatekeeper.quantization`<br>`LINUX_MCP_GATEKEEPER__QUANTIZATION` | _(model specific)_ | _Not usually needed_ - Particular model quantization to use (openrouter only) |
-| `--gatekeeper.reasoning_effort`<br>`LINUX_MCP_GATEKEEPER__REASONING_EFFORT` | _(model specific)_ | Reasoning effort to use for gatekeeper model (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`). Not all values are supported for all models. |
-| `--gatekeeper.structured_output`<br>`LINUX_MCP_GATEKEEPER__STRUCTURED_OUTPUT` | _(autodetected)_ | _Not usually needed_ - Whether to use structured output generation for the model. Default is to use if detected as available. |
-| `--gatekeeper.temperature`<br>`LINUX_MCP_GATEKEEPER__TEMPERATURE` | 0.0 | _Not usually needed_ - Temperature to use for model - for some models, a non-zero value may be necessary when enabling reasoning. |
-| `--gatekeeper.template_kwargs`<br>`LINUX_MCP_GATEKEEPER__TEMPLATE_KWARGS` | _(none)_ | _Not usually needed_ - Extra arguments for the model's chat template, formatted as a JSON string. Example: `{ "enable_thinking": false }` |
+| `--always-confirm-scripts` / `--no-always-confirm-scripts`<br>`UNIX_MCP_ALWAYS_CONFIRM_SCRIPTS` | `False` | All scripts must be confirmed by the user |
+| `--gatekeeper.model`<br>`UNIX_MCP_GATEKEEPER__MODEL` | _(none)_ | Required: [LiteLLM model name](https://docs.litellm.ai/docs/providers) to use |
+| `--gatekeeper.quantization`<br>`UNIX_MCP_GATEKEEPER__QUANTIZATION` | _(model specific)_ | _Not usually needed_ - Particular model quantization to use (openrouter only) |
+| `--gatekeeper.reasoning_effort`<br>`UNIX_MCP_GATEKEEPER__REASONING_EFFORT` | _(model specific)_ | Reasoning effort to use for gatekeeper model (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`). Not all values are supported for all models. |
+| `--gatekeeper.structured_output`<br>`UNIX_MCP_GATEKEEPER__STRUCTURED_OUTPUT` | _(autodetected)_ | _Not usually needed_ - Whether to use structured output generation for the model. Default is to use if detected as available. |
+| `--gatekeeper.temperature`<br>`UNIX_MCP_GATEKEEPER__TEMPERATURE` | 0.0 | _Not usually needed_ - Temperature to use for model - for some models, a non-zero value may be necessary when enabling reasoning. |
+| `--gatekeeper.template_kwargs`<br>`UNIX_MCP_GATEKEEPER__TEMPLATE_KWARGS` | _(none)_ | _Not usually needed_ - Extra arguments for the model's chat template, formatted as a JSON string. Example: `{ "enable_thinking": false }` |
 | Other environment variables | _(none)_ | As required by the LiteLLM provider, e.g. `OPENAI_API_KEY` |
 
 ## Logging Configuration
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--log-dir`<br>`LINUX_MCP_LOG_DIR` | `~/.local/share/linux-mcp-server/logs` | Directory for server logs |
-| `--log-level`<br>`LINUX_MCP_LOG_LEVEL` | `INFO` | Log verbosity: `DEBUG`, `INFO`, `WARNING` |
-| `--log-retention-days`<br>`LINUX_MCP_LOG_RETENTION_DAYS` | `10` | Days to retain log files |
+| `--log-dir`<br>`UNIX_MCP_LOG_DIR` | `~/.local/share/unix-mcp-server/logs` | Directory for server logs |
+| `--log-level`<br>`UNIX_MCP_LOG_LEVEL` | `INFO` | Log verbosity: `DEBUG`, `INFO`, `WARNING` |
+| `--log-retention-days`<br>`UNIX_MCP_LOG_RETENTION_DAYS` | `10` | Days to retain log files |
 
 See [Debug Logging](debugging.md) for details on log formats and locations.
 
@@ -82,8 +82,8 @@ These settings enable OAuth2 authentication for the HTTP transport. See [Shared 
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--auth.provider`<br>`LINUX_MCP_AUTH__PROVIDER` | *(none)* | Authorization provider: `google`, `github`, `jwt`, or `introspection` |
-| `--policy-path`<br>`LINUX_MCP_POLICY_PATH` | *(none)* | Path to [authorization policy](#authorization-policy) YAML file |
+| `--auth.provider`<br>`UNIX_MCP_AUTH__PROVIDER` | *(none)* | Authorization provider: `google`, `github`, `jwt`, or `introspection` |
+| `--policy-path`<br>`UNIX_MCP_POLICY_PATH` | *(none)* | Path to [authorization policy](#authorization-policy) YAML file |
 
 The behavior when `--policy-path` is not specified varies by transport:
 
@@ -102,8 +102,8 @@ Uses Google OAuth for authentication. Suitable for testing or environments where
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--auth.google.client_id`<br>`LINUX_MCP_AUTH__GOOGLE__CLIENT_ID` | *(required)* | Google OAuth client ID |
-| `--auth.google.client_secret`<br>`LINUX_MCP_AUTH__GOOGLE__CLIENT_SECRET` | *(required)* | Google OAuth client secret |
+| `--auth.google.client_id`<br>`UNIX_MCP_AUTH__GOOGLE__CLIENT_ID` | *(required)* | Google OAuth client ID |
+| `--auth.google.client_secret`<br>`UNIX_MCP_AUTH__GOOGLE__CLIENT_SECRET` | *(required)* | Google OAuth client secret |
 
 ### GitHub
 
@@ -111,8 +111,8 @@ Uses GitHub OAuth for authentication. Suitable for testing or environments where
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--auth.github.client_id`<br>`LINUX_MCP_AUTH__GITHUB__CLIENT_ID` | *(required)* | GitHub OAuth client ID |
-| `--auth.github.client_secret`<br>`LINUX_MCP_AUTH__GITHUB__CLIENT_SECRET` | *(required)* | GitHub OAuth client secret |
+| `--auth.github.client_id`<br>`UNIX_MCP_AUTH__GITHUB__CLIENT_ID` | *(required)* | GitHub OAuth client ID |
+| `--auth.github.client_secret`<br>`UNIX_MCP_AUTH__GITHUB__CLIENT_SECRET` | *(required)* | GitHub OAuth client secret |
 
 ### JWT
 
@@ -120,9 +120,9 @@ Validates JWT tokens locally using a JWKS endpoint. Use this when your authoriza
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--auth.jwt.jwks_uri`<br>`LINUX_MCP_AUTH__JWT__JWKS_URI` | *(required)* | URL of the JWKS endpoint for token verification |
-| `--auth.jwt.issuer`<br>`LINUX_MCP_AUTH__JWT__ISSUER` | *(required)* | Expected token issuer (`iss` claim) |
-| `--auth.jwt.audience`<br>`LINUX_MCP_AUTH__JWT__AUDIENCE` | *(none)* | Expected token audience (`aud` claim) |
+| `--auth.jwt.jwks_uri`<br>`UNIX_MCP_AUTH__JWT__JWKS_URI` | *(required)* | URL of the JWKS endpoint for token verification |
+| `--auth.jwt.issuer`<br>`UNIX_MCP_AUTH__JWT__ISSUER` | *(required)* | Expected token issuer (`iss` claim) |
+| `--auth.jwt.audience`<br>`UNIX_MCP_AUTH__JWT__AUDIENCE` | *(none)* | Expected token audience (`aud` claim) |
 
 ### Introspection
 
@@ -130,11 +130,11 @@ Validates tokens by sending them back to the authorization server's introspectio
 
 | Option / Env Var | Default | Description |
 |------------------|---------|-------------|
-| `--auth.introspection.introspection_url`<br>`LINUX_MCP_AUTH__INTROSPECTION__INTROSPECTION_URL` | *(required)* | Token introspection endpoint URL |
-| `--auth.introspection.issuer`<br>`LINUX_MCP_AUTH__INTROSPECTION__ISSUER` | *(required)* | Expected token issuer |
-| `--auth.introspection.client_id`<br>`LINUX_MCP_AUTH__INTROSPECTION__CLIENT_ID` | *(required)* | Client ID for authenticating to the introspection endpoint |
-| `--auth.introspection.client_secret`<br>`LINUX_MCP_AUTH__INTROSPECTION__CLIENT_SECRET` | *(required)* | Client secret for authenticating to the introspection endpoint |
-| `--auth.introspection.timeout_seconds`<br>`LINUX_MCP_AUTH__INTROSPECTION__TIMEOUT_SECONDS` | `10` | Timeout in seconds for introspection requests |
+| `--auth.introspection.introspection_url`<br>`UNIX_MCP_AUTH__INTROSPECTION__INTROSPECTION_URL` | *(required)* | Token introspection endpoint URL |
+| `--auth.introspection.issuer`<br>`UNIX_MCP_AUTH__INTROSPECTION__ISSUER` | *(required)* | Expected token issuer |
+| `--auth.introspection.client_id`<br>`UNIX_MCP_AUTH__INTROSPECTION__CLIENT_ID` | *(required)* | Client ID for authenticating to the introspection endpoint |
+| `--auth.introspection.client_secret`<br>`UNIX_MCP_AUTH__INTROSPECTION__CLIENT_SECRET` | *(required)* | Client secret for authenticating to the introspection endpoint |
+| `--auth.introspection.timeout_seconds`<br>`UNIX_MCP_AUTH__INTROSPECTION__TIMEOUT_SECONDS` | `10` | Timeout in seconds for introspection requests |
 
 ## Authorization Policy
 
@@ -148,7 +148,7 @@ and when a matching rule is found, the action from that rule is used, and proces
 Each rule has the following properties that are used for matching:
 
  - **`host`** (required, string): either `localhost` for local execution or a pattern (with * and ? wildcards) that matches a remote host. `localhost` must be specified literally - `host: *` will *not* match `localhost`.
- - **`tools`** (required, list of strings) - a list of tool names or toolsets to match. Use `*` to match all tools. A toolset (as for `LINUX_MCP_TOOLSET`) is represented by a `@` prefix. If a tool name is preceded by `-`, that excludes the tool. (Exclusions take precedence, order doesn't matter. Toolsets cannot be excluded.)
+ - **`tools`** (required, list of strings) - a list of tool names or toolsets to match. Use `*` to match all tools. A toolset (as for `UNIX_MCP_TOOLSET`) is represented by a `@` prefix. If a tool name is preceded by `-`, that excludes the tool. (Exclusions take precedence, order doesn't matter. Toolsets cannot be excluded.)
  - **`claims`** (object) - claims from the OAuth2 token to match on. Each item in here is of the form `<claim_name>`: `<value>` with the following match rules:
     - if `<value>` is a string, and the value from the token is a string, they must match exactly
     - if `<value>` is a string, and the value from the token is a list, `<value>` must be in the list (example: `groups: app-rhel-mcp-server-users`)
@@ -170,21 +170,21 @@ The rule also specifies an action and, if the action is `ssh_key`, additional pr
 
 **Specify SSH settings:**
 ```bash
-linux-mcp-server --user admin --ssh-key-path ~/.ssh/id_rsa --verify-host-keys
+unix-mcp-server --user admin --ssh-key-path ~/.ssh/id_rsa --verify-host-keys
 ```
 
 **Configure log access:**
 ```bash
-linux-mcp-server --allowed-log-paths "/var/log/messages,/var/log/secure,/var/log/audit/audit.log"
+unix-mcp-server --allowed-log-paths "/var/log/messages,/var/log/secure,/var/log/audit/audit.log"
 ```
 
 **Using environment variables in a client config:**
 ```json
 {
   "env": {
-    "LINUX_MCP_USER": "admin",
-    "LINUX_MCP_ALLOWED_LOG_PATHS": "/var/log/messages,/var/log/secure",
-    "LINUX_MCP_LOG_LEVEL": "DEBUG"
+    "UNIX_MCP_USER": "admin",
+    "UNIX_MCP_ALLOWED_LOG_PATHS": "/var/log/messages,/var/log/secure",
+    "UNIX_MCP_LOG_LEVEL": "DEBUG"
   }
 }
 ```

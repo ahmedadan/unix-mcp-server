@@ -1,6 +1,6 @@
 # Client Configuration
 
-Configure your MCP client - an AI application, to use the Linux MCP Server.
+Configure your MCP client - an AI application, to use the Unix MCP Server.
 
 !!! tip "Environment Variables"
     Most configurations require environment variables for SSH connections and features. See the [Configuration Reference](config-reference.md) for the full list of options.
@@ -32,11 +32,11 @@ Edit `~/.claude.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
-          "command": "/home/YOUR_USER/.local/bin/linux-mcp-server",
+        "unix-mcp-server": {
+          "command": "/home/YOUR_USER/.local/bin/unix-mcp-server",
           "args": [],
           "env": {
-            "LINUX_MCP_USER": "your-ssh-username"
+            "UNIX_MCP_USER": "your-ssh-username"
           }
         }
       }
@@ -48,21 +48,21 @@ Edit `~/.claude.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "podman",
           "args": [
             "run", "--rm", "--interactive",
             "--userns", "keep-id:uid=1001,gid=0",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
             "-v", "/home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro,Z",
             "-v", "/home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw,Z",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw,Z",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -77,19 +77,19 @@ Edit `~/.claude.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "docker",
           "args": [
             "run", "--rm", "--interactive",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -113,18 +113,18 @@ Edit your Claude Desktop configuration file:
 
 ### Configuration Examples
 
-The value for `command` will vary depending on how `linux-mcp-server` was installed.
+The value for `command` will vary depending on how `unix-mcp-server` was installed.
 
 === "uv (Recommended)"
 
     ```json
     {
       "mcpServers": {
-        "linux-diagnostics": {
-          "command": "/home/YOUR_USER/.local/bin/linux-mcp-server",
+        "unix-diagnostics": {
+          "command": "/home/YOUR_USER/.local/bin/unix-mcp-server",
           "args": [],
           "env": {
-            "LINUX_MCP_ALLOWED_LOG_PATHS": "/var/log/messages,/var/log/lastlog"
+            "UNIX_MCP_ALLOWED_LOG_PATHS": "/var/log/messages,/var/log/lastlog"
           }
         }
       }
@@ -136,23 +136,23 @@ The value for `command` will vary depending on how `linux-mcp-server` was instal
     ```json
     {
       "mcpServers": {
-        "Linux Tools": {
+        "Unix Tools": {
           "command": "podman",
           "args": [
             "run",
             "--rm",
             "--interactive",
             "--userns", "keep-id:uid=1001,gid=0",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
             "-v", "/home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro,Z",
             "-v", "/home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw,Z",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw,Z",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -167,21 +167,21 @@ The value for `command` will vary depending on how `linux-mcp-server` was instal
     ```json
     {
       "mcpServers": {
-        "Linux Tools": {
+        "Unix Tools": {
           "command": "docker",
           "args": [
             "run",
             "--rm",
             "--interactive",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -212,33 +212,33 @@ Edit `~/.codex/config.toml`:
 === "uv (Recommended)"
 
     ```toml
-    [mcp_servers.linux-mcp-server]
-    command = "/home/YOUR_USER/.local/bin/linux-mcp-server"
+    [mcp_servers.unix-mcp-server]
+    command = "/home/YOUR_USER/.local/bin/unix-mcp-server"
     args = []
 
-    [mcp_servers.linux-mcp-server.env]
-    LINUX_MCP_USER = "your-ssh-username"
+    [mcp_servers.unix-mcp-server.env]
+    UNIX_MCP_USER = "your-ssh-username"
     ```
 
 === "Container (Podman)"
 
     ```toml
-    [mcp_servers.linux-mcp-server]
+    [mcp_servers.unix-mcp-server]
     command = "podman"
     args = [
       "run", "--rm", "--interactive",
       "--userns", "keep-id:uid=1001,gid=0",
-      "-e", "LINUX_MCP_KEY_PASSPHRASE",
-      "-e", "LINUX_MCP_USER",
+      "-e", "UNIX_MCP_KEY_PASSPHRASE",
+      "-e", "UNIX_MCP_USER",
       "-v", "/home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro,Z",
       "-v", "/home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z",
-      "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw,Z",
-      "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+      "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw,Z",
+      "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
     ]
 
-    [mcp_servers.linux-mcp-server.env]
-    LINUX_MCP_KEY_PASSPHRASE = "<secret>"
-    LINUX_MCP_USER = "YOUR_USER"
+    [mcp_servers.unix-mcp-server.env]
+    UNIX_MCP_KEY_PASSPHRASE = "<secret>"
+    UNIX_MCP_USER = "YOUR_USER"
     ```
 
     !!! warning "Replace Paths"
@@ -247,20 +247,20 @@ Edit `~/.codex/config.toml`:
 === "Container (Docker)"
 
     ```toml
-    [mcp_servers.linux-mcp-server]
+    [mcp_servers.unix-mcp-server]
     command = "docker"
     args = [
       "run", "--rm", "--interactive",
-      "-e", "LINUX_MCP_KEY_PASSPHRASE",
-      "-e", "LINUX_MCP_USER",
-      "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
-      "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw",
-      "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+      "-e", "UNIX_MCP_KEY_PASSPHRASE",
+      "-e", "UNIX_MCP_USER",
+      "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
+      "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw",
+      "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
     ]
 
-    [mcp_servers.linux-mcp-server.env]
-    LINUX_MCP_KEY_PASSPHRASE = "<secret>"
-    LINUX_MCP_USER = "YOUR_USER"
+    [mcp_servers.unix-mcp-server.env]
+    UNIX_MCP_KEY_PASSPHRASE = "<secret>"
+    UNIX_MCP_USER = "YOUR_USER"
     ```
 
     !!! warning "Replace Paths"
@@ -281,11 +281,11 @@ Edit `~/.cursor/mcp.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
-          "command": "/home/YOUR_USER/.local/bin/linux-mcp-server",
+        "unix-mcp-server": {
+          "command": "/home/YOUR_USER/.local/bin/unix-mcp-server",
           "args": [],
           "env": {
-            "LINUX_MCP_USER": "your-ssh-username"
+            "UNIX_MCP_USER": "your-ssh-username"
           }
         }
       }
@@ -297,21 +297,21 @@ Edit `~/.cursor/mcp.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "podman",
           "args": [
             "run", "--rm", "--interactive",
             "--userns", "keep-id:uid=1001,gid=0",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
             "-v", "/home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro,Z",
             "-v", "/home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw,Z",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw,Z",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -326,19 +326,19 @@ Edit `~/.cursor/mcp.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "docker",
           "args": [
             "run", "--rm", "--interactive",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -363,11 +363,11 @@ Edit `~/.gemini/settings.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
-          "command": "/home/YOUR_USER/.local/bin/linux-mcp-server",
+        "unix-mcp-server": {
+          "command": "/home/YOUR_USER/.local/bin/unix-mcp-server",
           "args": [],
           "env": {
-            "LINUX_MCP_USER": "your-ssh-username"
+            "UNIX_MCP_USER": "your-ssh-username"
           }
         }
       }
@@ -382,21 +382,21 @@ Edit `~/.gemini/settings.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "podman",
           "args": [
             "run", "--rm", "--interactive",
             "--userns", "keep-id:uid=1001,gid=0",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
             "-v", "/home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro,Z",
             "-v", "/home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw,Z",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw,Z",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -411,19 +411,19 @@ Edit `~/.gemini/settings.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "docker",
           "args": [
             "run", "--rm", "--interactive",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -453,12 +453,12 @@ The Goose desktop app provides a wizard for adding extensions:
     | Field | Value |
     |-------|-------|
     | **Type** | `Standard IO` |
-    | **ID** | `linux-tools` |
-    | **Name** | `linux-tools` |
-    | **Description** | `Linux and macOS system diagnostics` |
-    | **Command** | `/home/YOUR_USER/.local/bin/linux-mcp-server` |
+    | **ID** | `unix-tools` |
+    | **Name** | `unix-tools` |
+    | **Description** | `Unix-like system diagnostics` |
+    | **Command** | `/home/YOUR_USER/.local/bin/unix-mcp-server` |
     | **Arguments** | *(leave empty)* |
-    | **Environment Variables** | `LINUX_MCP_USER=your-ssh-username` |
+    | **Environment Variables** | `UNIX_MCP_USER=your-ssh-username` |
 
 5. Click **Add** to save the extension
 
@@ -473,16 +473,16 @@ If you prefer editing config files directly, add to `~/.config/goose/config.yaml
 
     ```yaml
     extensions:
-      linux-tools:
+      unix-tools:
         enabled: true
         type: stdio
-        name: linux-tools
-        description: Linux tools
-        cmd: /home/YOUR_USER/.local/bin/linux-mcp-server
+        name: unix-tools
+        description: Unix tools
+        cmd: /home/YOUR_USER/.local/bin/unix-mcp-server
         envs: {}
         env_keys:
-          - LINUX_MCP_KEY_PASSPHRASE
-          - LINUX_MCP_USER
+          - UNIX_MCP_KEY_PASSPHRASE
+          - UNIX_MCP_USER
         timeout: 30
         bundled: null
         available_tools: []
@@ -493,11 +493,11 @@ If you prefer editing config files directly, add to `~/.config/goose/config.yaml
 
     ```yaml
     extensions:
-      linux-tools:
+      unix-tools:
         enabled: true
         type: stdio
-        name: linux-tools
-        description: Linux tools
+        name: unix-tools
+        description: Unix tools
         cmd: podman
         args:
           - run
@@ -506,20 +506,20 @@ If you prefer editing config files directly, add to `~/.config/goose/config.yaml
           - --userns
           - "keep-id:uid=1001,gid=0"
           - -e
-          - LINUX_MCP_KEY_PASSPHRASE
+          - UNIX_MCP_KEY_PASSPHRASE
           - -e
-          - LINUX_MCP_USER
+          - UNIX_MCP_USER
           - -v
           - /home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro
           - -v
           - /home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z
           - -v
-          - /home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw
-          - quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest
+          - /home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw
+          - quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest
         envs: {}
         env_keys:
-          - LINUX_MCP_KEY_PASSPHRASE
-          - LINUX_MCP_USER
+          - UNIX_MCP_KEY_PASSPHRASE
+          - UNIX_MCP_USER
         timeout: 30
         bundled: null
         available_tools: []
@@ -529,29 +529,29 @@ If you prefer editing config files directly, add to `~/.config/goose/config.yaml
 
     ```yaml
     extensions:
-      linux-tools:
+      unix-tools:
         enabled: true
         type: stdio
-        name: linux-tools
-        description: Linux tools
+        name: unix-tools
+        description: Unix tools
         cmd: docker
         args:
           - run
           - --rm
           - --interactive
           - -e
-          - LINUX_MCP_KEY_PASSPHRASE
+          - UNIX_MCP_KEY_PASSPHRASE
           - -e
-          - LINUX_MCP_USER
+          - UNIX_MCP_USER
           - -v
-          - /home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro
+          - /home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro
           - -v
-          - /home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw
-          - quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest
+          - /home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw
+          - quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest
         envs: {}
         env_keys:
-          - LINUX_MCP_KEY_PASSPHRASE
-          - LINUX_MCP_USER
+          - UNIX_MCP_KEY_PASSPHRASE
+          - UNIX_MCP_USER
         timeout: 30
         bundled: null
         available_tools: []
@@ -563,15 +563,15 @@ If you prefer editing config files directly, add to `~/.config/goose/config.yaml
         The HTTP transport does not currently have authentication. It should not be used in production or on untrusted networks.
 
     !!! note
-        `linux-mcp-server` must be started separately when using HTTP transport.
+        `unix-mcp-server` must be started separately when using HTTP transport.
 
     ```yaml
     extensions:
-      linux-tools-http:
+      unix-tools-http:
         enabled: true
         type: streamable_http
-        name: linux-tools-http
-        description: Linux Tools HTTP
+        name: unix-tools-http
+        description: Unix Tools HTTP
         uri: http://localhost:8000/mcp
         envs: {}
         env_keys: []
@@ -600,12 +600,12 @@ Edit `~/.config/opencode/opencode.json`:
     {
       "$schema": "https://opencode.ai/config.json",
       "mcp": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "type": "local",
-          "command": ["/home/YOUR_USER/.local/bin/linux-mcp-server"],
+          "command": ["/home/YOUR_USER/.local/bin/unix-mcp-server"],
           "enabled": true,
           "env": {
-            "LINUX_MCP_USER": "your-ssh-username"
+            "UNIX_MCP_USER": "your-ssh-username"
           }
         }
       }
@@ -618,22 +618,22 @@ Edit `~/.config/opencode/opencode.json`:
     {
       "$schema": "https://opencode.ai/config.json",
       "mcp": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "type": "local",
           "command": [
             "podman", "run", "--rm", "--interactive",
             "--userns", "keep-id:uid=1001,gid=0",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
             "-v", "/home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro,Z",
             "-v", "/home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw,Z",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw,Z",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "enabled": true,
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -649,20 +649,20 @@ Edit `~/.config/opencode/opencode.json`:
     {
       "$schema": "https://opencode.ai/config.json",
       "mcp": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "type": "local",
           "command": [
             "docker", "run", "--rm", "--interactive",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "enabled": true,
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -687,11 +687,11 @@ Add to your VS Code `mcp.json`:
     ```json
     {
       "servers": {
-        "linux-mcp-server": {
-          "command": "/home/YOUR_USER/.local/bin/linux-mcp-server",
+        "unix-mcp-server": {
+          "command": "/home/YOUR_USER/.local/bin/unix-mcp-server",
           "args": [],
           "env": {
-            "LINUX_MCP_USER": "your-ssh-username"
+            "UNIX_MCP_USER": "your-ssh-username"
           }
         }
       }
@@ -703,21 +703,21 @@ Add to your VS Code `mcp.json`:
     ```json
     {
       "servers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "podman",
           "args": [
             "run", "--rm", "--interactive",
             "--userns", "keep-id:uid=1001,gid=0",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
             "-v", "/home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro,Z",
             "-v", "/home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw,Z",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw,Z",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -732,19 +732,19 @@ Add to your VS Code `mcp.json`:
     ```json
     {
       "servers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "docker",
           "args": [
             "run", "--rm", "--interactive",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -772,11 +772,11 @@ Edit `~/.codeium/windsurf/mcp_config.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
-          "command": "/home/YOUR_USER/.local/bin/linux-mcp-server",
+        "unix-mcp-server": {
+          "command": "/home/YOUR_USER/.local/bin/unix-mcp-server",
           "args": [],
           "env": {
-            "LINUX_MCP_USER": "your-ssh-username"
+            "UNIX_MCP_USER": "your-ssh-username"
           }
         }
       }
@@ -788,21 +788,21 @@ Edit `~/.codeium/windsurf/mcp_config.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "podman",
           "args": [
             "run", "--rm", "--interactive",
             "--userns", "keep-id:uid=1001,gid=0",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
             "-v", "/home/YOUR_USER/.ssh/id_ed25519:/var/lib/mcp/.ssh/id_ed25519:ro,Z",
             "-v", "/home/YOUR_USER/.ssh/config:/var/lib/mcp/.ssh/config:ro,Z",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw,Z",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw,Z",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -817,19 +817,19 @@ Edit `~/.codeium/windsurf/mcp_config.json`:
     ```json
     {
       "mcpServers": {
-        "linux-mcp-server": {
+        "unix-mcp-server": {
           "command": "docker",
           "args": [
             "run", "--rm", "--interactive",
-            "-e", "LINUX_MCP_KEY_PASSPHRASE",
-            "-e", "LINUX_MCP_USER",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
-            "-v", "/home/YOUR_USER/.local/share/linux-mcp-server/logs:/var/lib/mcp/.local/share/linux-mcp-server/logs:rw",
-            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/linux-mcp-server:latest"
+            "-e", "UNIX_MCP_KEY_PASSPHRASE",
+            "-e", "UNIX_MCP_USER",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/ssh/:/var/lib/mcp/.ssh:ro",
+            "-v", "/home/YOUR_USER/.local/share/unix-mcp-server/logs:/var/lib/mcp/.local/share/unix-mcp-server/logs:rw",
+            "quay.io/redhat-services-prod/rhel-lightspeed-tenant/unix-mcp-server:latest"
           ],
           "env": {
-            "LINUX_MCP_KEY_PASSPHRASE": "<secret>",
-            "LINUX_MCP_USER": "YOUR_USER"
+            "UNIX_MCP_KEY_PASSPHRASE": "<secret>",
+            "UNIX_MCP_USER": "YOUR_USER"
           }
         }
       }
@@ -843,9 +843,9 @@ Edit `~/.codeium/windsurf/mcp_config.json`:
 
 ## Other MCP Clients
 
-The Linux MCP Server works with any MCP-compatible client. The general configuration pattern is:
+The Unix MCP Server works with any MCP-compatible client. The general configuration pattern is:
 
-1. **Command**: Path to `linux-mcp-server` executable (or `podman`/`docker` for container)
+1. **Command**: Path to `unix-mcp-server` executable (or `podman`/`docker` for container)
 2. **Arguments**: Empty for native install, or container run arguments
 3. **Environment**: Set variables as needed (see [Configuration Reference](config-reference.md))
 

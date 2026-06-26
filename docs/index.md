@@ -1,20 +1,20 @@
-# Linux MCP Server
+# Unix MCP Server
 
-[![CI](https://github.com/rhel-lightspeed/linux-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/rhel-lightspeed/linux-mcp-server/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/rhel-lightspeed/linux-mcp-server/graph/badge.svg?token=TtUkG1y0rx)](https://codecov.io/gh/rhel-lightspeed/linux-mcp-server)
-[![PyPI](https://img.shields.io/pypi/v/linux-mcp-server?label=PyPI)](https://pypi.org/project/linux-mcp-server)
+[![CI](https://github.com/rhel-lightspeed/unix-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/rhel-lightspeed/unix-mcp-server/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/rhel-lightspeed/unix-mcp-server/graph/badge.svg?token=TtUkG1y0rx)](https://codecov.io/gh/rhel-lightspeed/unix-mcp-server)
+[![PyPI](https://img.shields.io/pypi/v/unix-mcp-server?label=PyPI)](https://pypi.org/project/unix-mcp-server)
 
-A Model Context Protocol (MCP) server for read-only Linux and macOS system administration, diagnostics, and troubleshooting.
+A Model Context Protocol (MCP) server for read-only Unix-like system administration, diagnostics, and troubleshooting.
 
 ## Quick Start
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then install the server:
 
     ```bash
-    uv tool install linux-mcp-server
+    uv tool install unix-mcp-server
     ```
 
-1. Make sure [SSH connectivity is properly configured](ssh.md) between the system running the Linux MCP Server and the remote hosts you want to inspect.
+1. Make sure [SSH connectivity is properly configured](ssh.md) between the system running the Unix MCP Server and the remote hosts you want to inspect.
 
 1. [Configure your favorite MCP client](clients.md)
 
@@ -23,10 +23,10 @@ A Model Context Protocol (MCP) server for read-only Linux and macOS system admin
     ```json
     {
       "mcpServers": {
-        "Linux Tools": {
-          "command": "/home/YOUR_USER/.local/bin/linux-mcp-server",
+        "Unix Tools": {
+          "command": "/home/YOUR_USER/.local/bin/unix-mcp-server",
           "env": {
-            "LINUX_MCP_ALLOWED_LOG_PATHS": "/var/log/messages,/var/log/lastlog"
+            "UNIX_MCP_ALLOWED_LOG_PATHS": "/var/log/messages,/var/log/lastlog"
           }
         }
       }
@@ -47,7 +47,7 @@ flowchart TB
         C1[Claude Code] ~~~ C2[Goose] ~~~ C3[Other Clients]
     end
 
-    MCP[Linux MCP Server]
+    MCP[Unix MCP Server]
 
     subgraph targets["Target Systems"]
         direction LR

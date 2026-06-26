@@ -1,8 +1,8 @@
-site_name: Linux MCP Server
-site_description: MCP server for read-only Linux system administration, diagnostics, and troubleshooting
-site_url: https://rhel-lightspeed.github.io/linux-mcp-server/
-repo_url: https://github.com/rhel-lightspeed/linux-mcp-server
-repo_name: rhel-lightspeed/linux-mcp-server
+site_name: Unix MCP Server
+site_description: MCP server for read-only Unix-like system administration, diagnostics, and troubleshooting
+site_url: https://rhel-lightspeed.github.io/unix-mcp-server/
+repo_url: https://github.com/rhel-lightspeed/unix-mcp-server
+repo_name: rhel-lightspeed/unix-mcp-server
 
 theme:
   name: material
@@ -80,4 +80,4 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/rhel-lightspeed/linux-mcp-server
+      link: https://github.com/rhel-lightspeed/unix-mcp-server

@@ -1,12 +1,12 @@
 # SSH Configuration
 
-The Linux MCP Server uses SSH to execute commands on remote Linux and macOS systems. This page covers how to set up and manage SSH connections.
+The Unix MCP Server uses SSH to execute commands on remote Linux and macOS systems. This page covers how to set up and manage SSH connections.
 
 ## Setup
 
 1. Verify passwordless SSH access to the target system: `ssh user@hostname "echo success"`.
 1. Add host aliases to the `~/.ssh/config` file for easier access.
-1. (Optional) Set the `LINUX_MCP_USER` environment variable if the remote user name is the same on all hosts and not using `~/.ssh/config`.
+1. (Optional) Set the `UNIX_MCP_USER` environment variable if the remote user name is the same on all hosts and not using `~/.ssh/config`.
 
 ??? info "SSH Key Prerequisites"
 
@@ -40,7 +40,7 @@ When using MCP tools, the `host` parameter may be a fully qualified domain name 
 
 ## Per-Host Configuration
 
-If per-host connection settings are required, use `~/.ssh/config` and **do not** set `LINUX_MCP_USER`.
+If per-host connection settings are required, use `~/.ssh/config` and **do not** set `UNIX_MCP_USER`.
 
 ```
 # ~/.ssh/config
@@ -61,7 +61,7 @@ With this config, use `host="webserver"` in MCP tool calls instead of the full h
 
 ## Managing Host Keys
 
-The Linux MCP Server enables SSH host key checking by default. Checking host keys guards against server spoofing and man-in-the-middle attacks but does require some additional setup and maintenance.
+The Unix MCP Server enables SSH host key checking by default. Checking host keys guards against server spoofing and man-in-the-middle attacks but does require some additional setup and maintenance.
 
 If a host is not yet in `known_hosts`, the connection will fail because there is no interactive prompt to accept the key.
 
@@ -91,13 +91,13 @@ ssh-keyscan hostname >> ~/.ssh/known_hosts
 By default, the server uses `~/.ssh/known_hosts`. To specify a different file:
 
 ```bash
-linux-mcp-server --known-hosts-path /path/to/known_hosts
+unix-mcp-server --known-hosts-path /path/to/known_hosts
 ```
 
 Or set the environment variable:
 
 ```bash
-export LINUX_MCP_KNOWN_HOSTS_PATH=/path/to/known_hosts
+export UNIX_MCP_KNOWN_HOSTS_PATH=/path/to/known_hosts
 ```
 
 ### Disabling Host Key Checking
@@ -105,13 +105,13 @@ export LINUX_MCP_KNOWN_HOSTS_PATH=/path/to/known_hosts
 If you understand the implications and wish to disable host key checking, you can do so with a command line option:
 
 ```bash
-linux-mcp-server --no-verify-host-keys
+unix-mcp-server --no-verify-host-keys
 ```
 
 Or environment variable:
 
 ```bash
-export LINUX_MCP_VERIFY_HOST_KEYS=false
+export UNIX_MCP_VERIFY_HOST_KEYS=false
 ```
 
 !!! danger

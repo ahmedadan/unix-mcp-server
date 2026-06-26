@@ -4,7 +4,7 @@ This document describes how to enable and use logging to debug and monitor the M
 
 ## Overview
 
-The Linux MCP Server provides comprehensive logging for:
+The Unix MCP Server provides comprehensive logging for:
 - Tool invocations with parameters
 - SSH connection events
 - Command execution (local and remote)
@@ -15,23 +15,23 @@ Logging is centralized in the server layer with tiered verbosity based on log le
 
 ## Enabling Debug Logging
 
-Set the `LINUX_MCP_LOG_LEVEL` environment variable to `DEBUG`:
+Set the `UNIX_MCP_LOG_LEVEL` environment variable to `DEBUG`:
 
 ```bash
-export LINUX_MCP_LOG_LEVEL=DEBUG
+export UNIX_MCP_LOG_LEVEL=DEBUG
 ```
 
 ## Log Output Locations
 
 Logs are written to two formats:
 
-1. **Human-readable**: `~/.local/share/linux-mcp-server/logs/server.log`
-2. **JSON format**: `~/.local/share/linux-mcp-server/logs/server.json`
+1. **Human-readable**: `~/.local/share/unix-mcp-server/logs/server.log`
+2. **JSON format**: `~/.local/share/unix-mcp-server/logs/server.json`
 
 You can customize the log directory with:
 
 ```bash
-export LINUX_MCP_LOG_DIR=/path/to/your/logs
+export UNIX_MCP_LOG_DIR=/path/to/your/logs
 ```
 
 ## Example Log Output
@@ -39,16 +39,16 @@ export LINUX_MCP_LOG_DIR=/path/to/your/logs
 ### Human-Readable Format (INFO level)
 
 ```
-2025-10-10 15:30:45.123 | INFO | linux_mcp_server.audit | TOOL_CALL: list_directories | path=/home/user, order_by=size, sort=descending, top_n=10 | event=TOOL_CALL | tool=list_directories | execution_mode=local
-2025-10-10 15:30:45.456 | INFO | linux_mcp_server.audit | TOOL_COMPLETE: list_directories | event=TOOL_COMPLETE | tool=list_directories | status=success | duration=0.333s
+2025-10-10 15:30:45.123 | INFO | unix_mcp_server.audit | TOOL_CALL: list_directories | path=/home/user, order_by=size, sort=descending, top_n=10 | event=TOOL_CALL | tool=list_directories | execution_mode=local
+2025-10-10 15:30:45.456 | INFO | unix_mcp_server.audit | TOOL_COMPLETE: list_directories | event=TOOL_COMPLETE | tool=list_directories | status=success | duration=0.333s
 ```
 
 ### Human-Readable Format (DEBUG level - shows command execution)
 
 ```
-2025-10-10 15:30:45.123 | INFO | linux_mcp_server.audit | TOOL_CALL: list_directories | path=/home/user, order_by=size, sort=descending, top_n=10 | event=TOOL_CALL | tool=list_directories | execution_mode=local
-2025-10-10 15:30:45.234 | DEBUG | linux_mcp_server.connection.ssh| LOCAL_EXEC completed: du -b --max-depth=1 /home/user | exit_code=0 | duration=0.200s
-2025-10-10 15:30:45.456 | INFO | linux_mcp_server.audit | TOOL_COMPLETE: list_directories | event=TOOL_COMPLETE | tool=list_directories | status=success | duration=0.333s
+2025-10-10 15:30:45.123 | INFO | unix_mcp_server.audit | TOOL_CALL: list_directories | path=/home/user, order_by=size, sort=descending, top_n=10 | event=TOOL_CALL | tool=list_directories | execution_mode=local
+2025-10-10 15:30:45.234 | DEBUG | unix_mcp_server.connection.ssh| LOCAL_EXEC completed: du -b --max-depth=1 /home/user | exit_code=0 | duration=0.200s
+2025-10-10 15:30:45.456 | INFO | unix_mcp_server.audit | TOOL_COMPLETE: list_directories | event=TOOL_COMPLETE | tool=list_directories | status=success | duration=0.333s
 ```
 
 ### JSON Format
@@ -57,7 +57,7 @@ export LINUX_MCP_LOG_DIR=/path/to/your/logs
 {
   "timestamp": "2025-10-10T15:30:45",
   "level": "INFO",
-  "logger": "linux_mcp_server.audit",
+  "logger": "unix_mcp_server.audit",
   "message": "TOOL_CALL: list_directories | path=/home/user, order_by=size, sort=descending, top_n=10",
   "event": "TOOL_CALL",
   "tool": "list_directories",
@@ -67,7 +67,7 @@ export LINUX_MCP_LOG_DIR=/path/to/your/logs
 
 ## Implementation
 
-Logging is centralized in `src/linux_mcp_server/audit.py` using the `log_tool_call()` decorator.
+Logging is centralized in `src/unix_mcp_server/audit.py` using the `log_tool_call()` decorator.
 
 ```python
 @mcp.tool()

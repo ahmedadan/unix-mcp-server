@@ -1,4 +1,4 @@
-# Contributing to Linux MCP Server
+# Contributing to Unix MCP Server
 
 Thank you for your interest in contributing! This guide will help you set up your development environment and understand our workflow.
 
@@ -7,11 +7,11 @@ Thank you for your interest in contributing! This guide will help you set up you
 Experienced developers can get started in 60 seconds:
 
 ```bash
-git clone https://github.com/rhel-lightspeed/linux-mcp-server.git
-cd linux-mcp-server
+git clone https://github.com/rhel-lightspeed/unix-mcp-server.git
+cd unix-mcp-server
 uv sync                    # Install dependencies
 uv run pytest              # Verify everything works
-uv run linux-mcp-server    # Run the server
+uv run unix-mcp-server    # Run the server
 ```
 
 Read on for detailed setup and contribution guidelines.
@@ -36,14 +36,14 @@ Read on for detailed setup and contribution guidelines.
 
 ```bash
 # Clone the repository
-git clone https://github.com/rhel-lightspeed/linux-mcp-server.git
-cd linux-mcp-server
+git clone https://github.com/rhel-lightspeed/unix-mcp-server.git
+cd unix-mcp-server
 
 # Create virtual environment and install all dependencies (dev + lint + test)
 uv sync
 
 # Verify installation
-uv run linux-mcp-server --help
+uv run unix-mcp-server --help
 
 # Run tests
 uv run pytest
@@ -54,8 +54,8 @@ uv run pytest
 ## Project Structure
 
 ```text
-linux-mcp-server/
-├── src/linux_mcp_server/
+unix-mcp-server/
+├── src/unix_mcp_server/
 │   ├── tools/              # MCP tool implementations
 │   │   ├── logs.py         # Log reading tools
 │   │   ├── network.py      # Network diagnostic tools
@@ -89,7 +89,7 @@ We follow Test-Driven Development (TDD):
 import pytest
 
 async def test_my_feature_returns_expected_format():
-    from linux_mcp_server.tools import my_module
+    from unix_mcp_server.tools import my_module
     result = await my_module.my_function()
     assert "expected" in result
 ```
@@ -97,7 +97,7 @@ async def test_my_feature_returns_expected_format():
 ### 2. GREEN: Write Minimal Code to Pass
 
 ```python
-# src/linux_mcp_server/tools/my_module.py
+# src/unix_mcp_server/tools/my_module.py
 async def my_function() -> str:
     return "expected result"
 ```
@@ -117,17 +117,17 @@ Tools are the core functionality of the MCP server. Here's how to add a new diag
 ### 1. Create the Tool
 
 ```python
-# src/linux_mcp_server/tools/my_tool.py
+# src/unix_mcp_server/tools/my_tool.py
 import typing as t
 
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from linux_mcp_server.audit import log_tool_call
-from linux_mcp_server.commands import get_command
-from linux_mcp_server.server import mcp
-from linux_mcp_server.utils.decorators import disallow_local_execution_in_containers
-from linux_mcp_server.utils.types import Host
+from unix_mcp_server.audit import log_tool_call
+from unix_mcp_server.commands import get_command
+from unix_mcp_server.server import mcp
+from unix_mcp_server.utils.decorators import disallow_local_execution_in_containers
+from unix_mcp_server.utils.types import Host
 
 
 @mcp.tool(
@@ -153,7 +153,7 @@ async def my_tool_name(
 
 ### 2. Register the Command
 
-Add the command definition to `src/linux_mcp_server/commands.py`:
+Add the command definition to `src/unix_mcp_server/commands.py`:
 
 ```python
 "my_command": Command(cmd=["my-binary", "--option"], sudo=False),
@@ -167,16 +167,16 @@ import pytest
 from unittest.mock import AsyncMock, patch
 
 async def test_my_tool_returns_output():
-    with patch("linux_mcp_server.tools.my_tool.get_command") as mock_cmd:
+    with patch("unix_mcp_server.tools.my_tool.get_command") as mock_cmd:
         mock_cmd.return_value.run = AsyncMock(return_value=(0, "output", ""))
 
-        from linux_mcp_server.tools.my_tool import my_tool_name
+        from unix_mcp_server.tools.my_tool import my_tool_name
         result = await my_tool_name(param1="value")
 
         assert "output" in result
 
 async def test_server_exposes_my_tool():
-    from linux_mcp_server.server import mcp
+    from unix_mcp_server.server import mcp
     tools = await mcp.list_tools()
     tool_names = [t.name for t in tools]
     assert "my_tool_name" in tool_names
@@ -382,7 +382,7 @@ Your PR should include:
 ## Getting Help
 
 - **Search existing issues** before opening a new one
-- **Open an issue** on [GitHub](https://github.com/rhel-lightspeed/linux-mcp-server/issues) with:
+- **Open an issue** on [GitHub](https://github.com/rhel-lightspeed/unix-mcp-server/issues) with:
   - System information (OS, Python version)
   - Steps to reproduce
   - Expected vs actual behavior

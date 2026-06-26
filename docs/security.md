@@ -1,6 +1,6 @@
 # Security Best Practices
 
-The Linux MCP Server is designed with security in mind. All default-enabled tools are strictly read-only, and several configuration options allow you to control what the server can access.
+The Unix MCP Server is designed with security in mind. All default-enabled tools are strictly read-only, and several configuration options allow you to control what the server can access.
 
 ## Read-Only Operations
 
@@ -10,14 +10,14 @@ When [Guarded Command Execution](guarded-command-execution.md) is enabled, the s
 
 ## Log File Access Control
 
-The `read_log_file` tool uses a whitelist approach. Only files explicitly listed in `LINUX_MCP_ALLOWED_LOG_PATHS` can be accessed.
+The `read_log_file` tool uses a whitelist approach. Only files explicitly listed in `UNIX_MCP_ALLOWED_LOG_PATHS` can be accessed.
 
 ```bash
 # Only allow reading these specific log files
-LINUX_MCP_ALLOWED_LOG_PATHS="/var/log/messages,/var/log/secure,/var/log/audit/audit.log"
+UNIX_MCP_ALLOWED_LOG_PATHS="/var/log/messages,/var/log/secure,/var/log/audit/audit.log"
 ```
 
-If `LINUX_MCP_ALLOWED_LOG_PATHS` is not set, the `read_log_file` tool cannot read any files.
+If `UNIX_MCP_ALLOWED_LOG_PATHS` is not set, the `read_log_file` tool cannot read any files.
 
 ## Privileged Information
 
@@ -37,17 +37,17 @@ Use an account on the target machine with the minimum required privileges. See [
    sudo usermod -a -G systemd-journal $USER
    ```
 2. Log out and log back in for group changes to take effect
-3. Carefully curate the `LINUX_MCP_ALLOWED_LOG_PATHS` list to include only necessary files
+3. Carefully curate the `UNIX_MCP_ALLOWED_LOG_PATHS` list to include only necessary files
 
 ## SSH Security
 
 - **Use key-based authentication**: The MCP server requires passwordless SSH (key-based, not password). See [SSH Configuration](ssh.md) for setup.
-- **Enable host key verification**: The server enables host key checking by default (`LINUX_MCP_VERIFY_HOST_KEYS=True`). Do not disable this on untrusted networks.
+- **Enable host key verification**: The server enables host key checking by default (`UNIX_MCP_VERIFY_HOST_KEYS=True`). Do not disable this on untrusted networks.
 - **Limit SSH access**: Use `~/.ssh/config` to control which hosts are accessible and with what credentials.
 
 ## HTTP Transport
 
 !!! warning
-    The HTTP transport (`LINUX_MCP_TRANSPORT=http`) does not currently have authentication. It should not be used in production or on untrusted networks.
+    The HTTP transport (`UNIX_MCP_TRANSPORT=http`) does not currently have authentication. It should not be used in production or on untrusted networks.
 
 For most use cases, the default `stdio` transport is recommended, as the MCP client manages the server's lifecycle directly.

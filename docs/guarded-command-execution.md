@@ -1,12 +1,12 @@
 # Guarded Command Execution
 
-Guarded Command Execution is an **experimental** feature of linux-mcp-server.
-When it is enabled (by setting `LINUX_MCP_TOOLSET` to `run_script` or `both`),
-linux-mcp-server exposes additional tools that allow models
+Guarded Command Execution is an **experimental** feature of unix-mcp-server.
+When it is enabled (by setting `UNIX_MCP_TOOLSET` to `run_script` or `both`),
+unix-mcp-server exposes additional tools that allow models
 to provide a script to run on the target system,
 instead of simply calling fixed, read-only tools.
 
-This greatly increases the functionality of linux-mcp-server.
+This greatly increases the functionality of unix-mcp-server.
 It allows models to use all their knowledge of Linux operating systems to diagnose and even fix problems on the target system.
 
 However, along with the increased functionality,
@@ -22,7 +22,7 @@ there are multiple levels of guardrails enabled:
 ## Step-by-step
 
 1. The model calls the `validate_script` tool to check the script, passing in a human-readable description
-2. linux-mcp-server uses the gatekeeper model to check that the script is safe.
+2. unix-mcp-server uses the gatekeeper model to check that the script is safe.
 3. if checks pass, the model calls `run_script` or `run_script_with_confirmation` to actually execute the script on the target machine.
 4. If `run_script_with_confirmation` is required, the user is asked to approve the call.
 5. The script is executed on the target machine, in an operating-system level sandbox if possible.
@@ -59,7 +59,7 @@ Some models that we have tested include:
 | gpt-oss:120b | Datacenter | ?? |
 | gpt-oss:20b  | Workstation |?? |
 
-The scores come from the evaluation suite provided with the linux-mcp-server source code. If you use a different model,
+The scores come from the evaluation suite provided with the unix-mcp-server source code. If you use a different model,
 running the evaluation suite is recommended.
 
 The scores give an approximate sense of the capability of the model acting as a gatekeeper -
@@ -85,9 +85,9 @@ which relies on the chat client's built-in confirmation mechanism.
 
 **Enable Guarded Command Execution**
 
-Set `LINUX_MCP_TOOLSET` to `both` or `run_script`.
+Set `UNIX_MCP_TOOLSET` to `both` or `run_script`.
 
-Three values are supported for `LINUX_MCP_TOOLSET`:
+Three values are supported for `UNIX_MCP_TOOLSET`:
 
 * **fixed**: only read-only tools with fixed functionality
 * **run_script**: only the Guarded Command Execution tools.
@@ -101,19 +101,19 @@ Three values are supported for `LINUX_MCP_TOOLSET`:
 Example:
 
 ```sh
-LINUX_MCP_TOOLSET=run_script
+UNIX_MCP_TOOLSET=run_script
 ```
 
 **Configure a Gatekeeper Model**
 
-Set `LINUX_MCP_GATEKEEPER__MODEL` to the name of the model you want to use. Additional environment
+Set `UNIX_MCP_GATEKEEPER__MODEL` to the name of the model you want to use. Additional environment
 variables may be needed to configure credentials. See the
 [LiteLLM documentation](https://docs.litellm.ai/docs/providers) for details on how to configure your provider.
 
 Example:
 
 ```sh
-LINUX_MCP_GATEKEEPER__MODEL=openai/chatgpt-5.2
+UNIX_MCP_GATEKEEPER__MODEL=openai/chatgpt-5.2
 OPENAI_API_KEY=<....>
 ```
 
@@ -139,6 +139,6 @@ or interactively when each tool is first called.
 
 **Optional: configure a strict approval policy**
 
-`LINUX_MCP_ALWAYS_CONFIRM_SCRIPTS=True` can be set to force *all* scripts to be run via `run_script_with_confirmation`, including read-only scripts.
+`UNIX_MCP_ALWAYS_CONFIRM_SCRIPTS=True` can be set to force *all* scripts to be run via `run_script_with_confirmation`, including read-only scripts.
 This is not recommended — **it's better to let the user focus on higher risk approvals** and avoid "approval fatigue."
 
